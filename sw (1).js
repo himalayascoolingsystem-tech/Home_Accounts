@@ -1,4 +1,4 @@
-const CACHE_NAME = 'home-accounts-v3';
+const CACHE_NAME = 'home-accounts-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
