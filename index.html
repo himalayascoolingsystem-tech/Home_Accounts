@@ -27,14 +27,12 @@
       from { transform: translateY(18px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .modal-anim { animation: slideUp 0.2s ease-out; }
-    @keyframes fadeToast {
-      0% { opacity: 0; transform: translate(-50%, 10px); }
-      15% { opacity: 1; transform: translate(-50%, 0); }
-      85% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, 10px); }
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
     }
-    .toast-anim { animation: fadeToast 2.4s ease forwards; }
+    .modal-anim { animation: slideUp 0.2s ease-out; }
+    .drawer-anim { animation: slideInLeft 0.22s ease-out; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -53,15 +51,15 @@
         </button>
       </div>
 
-      <!-- 2-Person Selector -->
+      <!-- 2-Person Selector: Sakthi & Varshini -->
       <div class="grid grid-cols-2 gap-3" id="loginUserGrid"></div>
 
       <!-- PIN Entry -->
       <form id="loginForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" id="loginPinLabel">4-இலக்க PIN</label>
-          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"
-            class="w-full text-center tracking-[0.4em] text-2xl font-extrabold border border-slate-300 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="loginPinLabel">PIN / Password</label>
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="10" required placeholder="••••"
+            class="w-full text-center tracking-[0.35em] text-2xl font-extrabold border border-slate-300 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <p id="loginError" class="hidden text-xs text-rose-600 font-semibold mt-1.5 text-center"></p>
         </div>
         <button type="submit" id="loginSubmitBtn"
@@ -70,10 +68,68 @@
         </button>
       </form>
 
-      <div class="text-[11px] text-center text-slate-500 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70" id="loginHint">
-        Default PIN — User 1: <b>1234</b> • User 2: <b>5678</b>
-      </div>
+      <div class="text-[11px] text-center text-slate-500 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70" id="loginHint"></div>
     </div>
+  </div>
+
+  <!-- ================= HAMBURGER DRAWER ================= -->
+  <div id="drawerOverlay" class="hidden fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-xs">
+    <aside class="drawer-anim bg-white h-full w-72 max-w-[82vw] shadow-2xl flex flex-col">
+      <div class="bg-emerald-700 text-white p-5 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="drawerUserAvatar" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-extrabold text-base shrink-0">S</div>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold truncate" id="drawerUserName">Sakthi</div>
+            <div class="text-[11px] text-emerald-100 truncate">Home Accounts</div>
+          </div>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="w-8 h-8 rounded-full bg-emerald-600/80 hover:bg-emerald-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-2">
+        <button id="drawerBackupBtn" type="button"
+          class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 font-bold text-sm transition text-left">
+          <span class="text-lg">💾</span>
+          <span data-i18n="menuBackup">பேக்கப் & டவுன்லோட் (Backup)</span>
+        </button>
+
+        <button id="drawerPasswordBtn" type="button"
+          class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-slate-50 text-slate-800 hover:bg-slate-100 font-bold text-sm transition text-left">
+          <span class="text-lg">🔐</span>
+          <span data-i18n="menuPassword">PIN / Password மாற்ற</span>
+        </button>
+
+        <button id="drawerReportBtn" type="button"
+          class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-slate-50 text-slate-800 hover:bg-slate-100 font-bold text-sm transition text-left">
+          <span class="text-lg">📊</span>
+          <span data-i18n="menuReport">செலவு சார்ட் (Report)</span>
+        </button>
+
+        <button id="drawerLangBtn" type="button"
+          class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-slate-50 text-slate-800 hover:bg-slate-100 font-bold text-sm transition">
+          <span class="flex items-center gap-3"><span class="text-lg">🌐</span><span data-i18n="menuLanguage">மொழி (Language)</span></span>
+          <span id="drawerLangBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">தமிழ்</span>
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 space-y-2 mt-2">
+          <button id="drawerSwitchUserBtn" type="button"
+            class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-bold text-sm transition text-left">
+            <span class="text-lg">🔄</span>
+            <span data-i18n="menuSwitchUser">நபர் மாற்ற (Switch User)</span>
+          </button>
+
+          <button id="drawerResetBtn" type="button"
+            class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold text-sm transition text-left">
+            <span class="text-lg">🗑️</span>
+            <span data-i18n="resetData">அனைத்துப் பதிவுகளையும் அழிக்க</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 text-[11px] text-slate-500 border-t border-slate-100 text-center" data-i18n="localFooter">
+        தரவுகள் இந்த போனிலேயே பாதுகாப்பாக சேமிக்கப்படுகின்றன.
+      </div>
+    </aside>
   </div>
 
   <!-- ================= MAIN APP ================= -->
@@ -81,14 +137,23 @@
 
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-emerald-700 text-white shadow-md">
-      <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="text-base font-extrabold leading-tight tracking-tight truncate">Home Accounts</h1>
-          <p class="text-[11px] text-emerald-100 truncate flex items-center gap-1.5">
-            <span id="headerUserBadge" class="font-semibold">User 1</span>
-            <span>•</span>
-            <span id="headerSubtitle">December 2026</span>
-          </p>
+      <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Hamburger Menu Button -->
+          <button id="openDrawerBtn" type="button" title="Menu"
+            class="w-9 h-9 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 flex items-center justify-center shrink-0 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold leading-tight tracking-tight truncate">Home Accounts</h1>
+            <p class="text-[11px] text-emerald-100 truncate flex items-center gap-1.5">
+              <span id="headerUserBadge" class="font-semibold">Sakthi</span>
+              <span>•</span>
+              <span id="headerSubtitle">December 2026</span>
+            </p>
+          </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="langToggleBtn" type="button" title="Language"
@@ -100,19 +165,6 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
-            </svg>
-          </button>
-          <button id="openSettingsBtn" type="button" title="Settings"
-            class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-          </button>
-          <button id="logoutBtn" type="button" title="Switch User"
-            class="w-8 h-8 rounded-full bg-emerald-800/80 hover:bg-emerald-900 flex items-center justify-center transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
             </svg>
           </button>
         </div>
@@ -178,7 +230,6 @@
           </div>
         </div>
 
-        <!-- Events Mini Banner -->
         <div id="homeEventsCard" class="bg-indigo-50 border border-indigo-200/80 rounded-2xl px-4 py-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0">🎉</div>
@@ -190,7 +241,7 @@
           <span class="text-indigo-700 font-extrabold text-sm shrink-0">›</span>
         </div>
 
-        <!-- Pending Alerts -->
+        <!-- Pending Alerts (with Edit button!) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-sm font-bold text-slate-800" data-i18n="pendingBillsTitle">கட்ட வேண்டியவை</h2>
@@ -199,7 +250,7 @@
           <div id="homePendingList" class="space-y-2"></div>
         </div>
 
-        <!-- Recent Daily Transactions -->
+        <!-- Recent Daily Transactions (with Edit & Delete!) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-sm font-bold text-slate-800" data-i18n="recentTxTitle">சமீபத்திய வரவு / செலவு</h2>
@@ -256,8 +307,8 @@
         <div class="flex items-center justify-between bg-white rounded-2xl px-3 py-2 shadow-sm border border-slate-200/80">
           <button id="weeklyPrevBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 active:scale-95">‹</button>
           <div class="text-center">
-            <div class="text-sm font-bold text-slate-800" id="weeklySundayLabel">ஞாயிறு</div>
-            <div class="text-[11px] text-slate-500" data-i18n="weeklySubtitle">வாராந்திரக் கட்டுகள் (Sunday)</div>
+            <div class="text-sm font-bold text-slate-800" id="weeklyRangeLabel">Sun – Sat</div>
+            <div class="text-[11px] text-slate-500" data-i18n="weeklySubtitle">வாராந்திரக் கட்டுகள் (Sun to Sat)</div>
           </div>
           <button id="weeklyNextBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 active:scale-95">›</button>
         </div>
@@ -312,32 +363,35 @@
 
       <!-- ================= EVENTS / TRIPS TAB ================= -->
       <section id="tab-events" class="hidden space-y-3.5">
-        <!-- Events List View -->
         <div id="eventsListView" class="space-y-3.5">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-extrabold" data-i18n="eventsHeading">Functions & Trips</h2>
-              <p class="text-xs text-indigo-100 mt-0.5" data-i18n="eventsSubtext">மேரேஜ் ஃபங்க்ஷன், ட்ரிப், கோவில் பயண வரவு-செலவு</p>
+              <p class="text-xs text-indigo-100 mt-0.5" data-i18n="eventsSubtext">மேரேஜ், ட்ரிப், கோவில் பயண வரவு-செலவு</p>
             </div>
             <button id="createEventBtn" type="button"
               class="shrink-0 bg-white text-indigo-700 font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm active:scale-95 transition" data-i18n="newEventBtn">
               + புது ஈவென்ட்
             </button>
           </div>
-
           <div id="eventsContainer" class="space-y-3"></div>
         </div>
 
-        <!-- Event Detail View (Inside a Function / Trip) -->
         <div id="eventDetailView" class="hidden space-y-3.5">
-          <div class="flex items-center justify-between bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80">
-            <button id="backToEventsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 active:scale-95" data-i18n="backBtn">‹ பின்னால்</button>
-            <div class="text-center min-w-0 px-2">
+          <div class="flex items-center justify-between bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80 gap-2">
+            <button id="backToEventsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 active:scale-95 shrink-0" data-i18n="backBtn">‹ பின்னால்</button>
+            <div class="text-center min-w-0 px-1 flex-1">
               <div class="text-sm font-extrabold text-slate-900 truncate" id="detailEventTitle">Event</div>
-              <div class="text-[11px] text-slate-500" id="detailEventMeta">Date</div>
+              <div class="text-[11px] text-slate-500 truncate" id="detailEventMeta">Date</div>
             </div>
-            <button id="deleteEventBtn" type="button" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center text-xs">🗑️</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="editEventMetaBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs">✎</button>
+              <button id="deleteEventBtn" type="button" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center text-xs">🗑️</button>
+            </div>
           </div>
+
+          <!-- Extra description banner -->
+          <div id="detailEventDescBox" class="hidden bg-indigo-50 border border-indigo-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-indigo-900 whitespace-pre-line"></div>
 
           <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-4 shadow-md">
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -360,6 +414,7 @@
             </div>
           </div>
 
+          <div class="text-[11px] font-semibold text-slate-500 px-1" data-i18n="ascOrderNote">↑ தேதி வரிசையில் (பழையது → புதுசு)</div>
           <div id="eventItemsList" class="space-y-2"></div>
         </div>
       </section>
@@ -375,7 +430,7 @@
       <span data-i18n="addBtnShort">சேர்க்க</span>
     </button>
 
-    <!-- Bottom Navigation Bar (5 Tabs) -->
+    <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 safe-bottom shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
       <div class="max-w-lg mx-auto grid grid-cols-5">
         <button data-tab="home" type="button" class="nav-btn tab-active flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500">
@@ -386,7 +441,6 @@
           </span>
           <span class="text-[10px] font-bold truncate" data-i18n="navHome">முகப்பு</span>
         </button>
-
         <button data-tab="daily" type="button" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500">
           <span class="tab-icon-wrap px-2 py-1 rounded-full transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -395,7 +449,6 @@
           </span>
           <span class="text-[10px] font-bold truncate" data-i18n="navDaily">தினசரி</span>
         </button>
-
         <button data-tab="weekly" type="button" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500">
           <span class="tab-icon-wrap px-2 py-1 rounded-full transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -404,7 +457,6 @@
           </span>
           <span class="text-[10px] font-bold truncate" data-i18n="navWeekly">வாரம்</span>
         </button>
-
         <button data-tab="monthly" type="button" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500">
           <span class="tab-icon-wrap px-2 py-1 rounded-full transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -413,7 +465,6 @@
           </span>
           <span class="text-[10px] font-bold truncate" data-i18n="navMonthly">மாதம்</span>
         </button>
-
         <button data-tab="events" type="button" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500">
           <span class="tab-icon-wrap px-2 py-1 rounded-full transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -428,14 +479,15 @@
 
   <!-- ================= MODALS ================= -->
 
-  <!-- Add Daily Transaction Modal -->
+  <!-- Add / Edit Daily Transaction Modal -->
   <div id="txModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3.5">
-        <h3 class="text-base font-extrabold text-slate-900" data-i18n="txModalTitle">புது என்ட்ரி சேர்க்க</h3>
+        <h3 class="text-base font-extrabold text-slate-900" id="txModalHeading">புது என்ட்ரி சேர்க்க</h3>
         <button data-close="txModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <form id="txForm" class="space-y-3">
+        <input type="hidden" id="txEditId" value="" />
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button id="txTypeOut" type="button" class="py-2 rounded-lg text-sm font-bold bg-rose-500 text-white shadow-sm" data-i18n="cashOutLabel">செலவு (Cash Out)</button>
           <button id="txTypeIn" type="button" class="py-2 rounded-lg text-sm font-bold text-slate-600" data-i18n="cashInLabel">வரவு (Cash In)</button>
@@ -466,7 +518,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="noteLabel">குறிப்பு (Optional)</label>
-          <input id="txNote" type="text" placeholder="Ex: தக்காளி, Soap, Temple..."
+          <input id="txNote" type="text" placeholder="Ex: தக்காளி, சிக்கன், பால்..."
             class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="saveBtn">சேமிக்க</button>
@@ -474,14 +526,15 @@
     </div>
   </div>
 
-  <!-- Create Event / Trip Modal -->
+  <!-- Create / Edit Event Modal -->
   <div id="eventModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-extrabold text-slate-900" data-i18n="newEventModalTitle">புது Function / Trip உருவாக்க</h3>
+        <h3 class="text-base font-extrabold text-slate-900" id="eventModalHeading">புது Function / Trip உருவாக்க</h3>
         <button data-close="eventModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <form id="eventForm" class="space-y-3">
+        <input type="hidden" id="eventEditId" value="" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="eventNameLabel">பெயர் (Title)</label>
           <input id="eventNameInput" type="text" required placeholder="Ex: கர்நாடகா மேரேஜ் ஃபங்க்ஷன்"
@@ -502,22 +555,28 @@
             <input id="eventDateInput" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white" />
           </div>
         </div>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="createEventSubmit">உருவாக்க (Create)</button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="extraDescLabel">கூடுதல் விவரம் / குறிப்பு (Description)</label>
+          <textarea id="eventDescInput" rows="3" placeholder="Ex: இடம், போன நபர்கள், முக்கிய குறிப்புகள்..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="saveBtn">சேமிக்க</button>
       </form>
     </div>
   </div>
 
-  <!-- Add Event Sub-Entry Modal -->
+  <!-- Add / Edit Event Sub-Entry Modal -->
   <div id="eventItemModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-slate-900" id="eventItemModalTitle">ஈவென்ட் கணக்கு சேர்க்க</h3>
         <button data-close="eventItemModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <form id="eventItemForm" class="space-y-3">
+        <input type="hidden" id="eventItemEditId" value="" />
         <input type="hidden" id="eventItemType" value="out" />
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="descLabel">விவரம் (Description)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="descLabel">விவரம் (Title)</label>
           <input id="eventItemDesc" type="text" required placeholder="Ex: பெட்ரோல், மொய், ஹோட்டல்..."
             class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
@@ -539,6 +598,11 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="dateLabel">தேதி</label>
             <input id="eventItemDate" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white" />
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="extraDescLabel">கூடுதல் விவரம் / குறிப்பு (Optional)</label>
+          <textarea id="eventItemNotes" rows="2" placeholder="Ex: யார் கொடுத்தது / எங்கு செலவு..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
         </div>
         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="saveBtn">சேமிக்க</button>
       </form>
@@ -578,12 +642,12 @@
           <input id="payBillLogDaily" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
           <span data-i18n="logDailyCheck">இதை Daily Cash Out கணக்குலயும் தானா சேர்க்கவும்</span>
         </label>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="markPaidBtn">✓ கட்டியாச்சு (Mark Paid)</button>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="markPaidBtn">✓ கட்டியாச்சு</button>
       </form>
     </div>
   </div>
 
-  <!-- Add / Edit Recurring Bill Modal -->
+  <!-- Add / Edit Recurring Bill Modal (with Delete button!) -->
   <div id="billEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
@@ -608,7 +672,87 @@
           </div>
         </div>
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98]" data-i18n="saveBtn">சேமிக்க</button>
+        <button id="billDeleteBtn" type="button" class="hidden w-full bg-rose-50 text-rose-700 border border-rose-200 font-bold py-2.5 rounded-xl text-sm hover:bg-rose-100" data-i18n="deleteBillBtn">🗑️ இந்த பில்லை நீக்க</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Backup Modal (Daily / Weekly Sun–Sat / Monthly / Date-to-Date / Full JSON) -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900" data-i18n="backupModalTitle">பேக்கப் & டவுன்லோட்</h3>
+        <button data-close="backupModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Quick Period Exports -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-slate-600" data-i18n="periodBackupTitle">காலவாரியான பேக்கப் (CSV / Excel)</div>
+        <button id="backupDailyBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-xs flex items-center justify-between hover:bg-emerald-100">
+          <span data-i18n="backupDailyLabel">📅 Daily Backup (இன்று)</span>
+          <span id="backupDailyDate" class="text-[11px] font-semibold text-emerald-700"></span>
+        </button>
+        <button id="backupWeeklyBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 font-bold text-xs flex items-center justify-between hover:bg-amber-100">
+          <span data-i18n="backupWeeklyLabel">📆 Weekly Backup (Sun to Sat)</span>
+          <span id="backupWeeklyRange" class="text-[11px] font-semibold text-amber-700"></span>
+        </button>
+        <button id="backupMonthlyBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold text-xs flex items-center justify-between hover:bg-indigo-100">
+          <span data-i18n="backupMonthlyLabel">🗓️ Monthly Backup</span>
+          <span id="backupMonthlyLabelSub" class="text-[11px] font-semibold text-indigo-700"></span>
+        </button>
+      </div>
+
+      <!-- Date to Date Download -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-700" data-i18n="dateToDateTitle">Date to Date Backup Download</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1" data-i18n="fromDate">தொடக்கத் தேதி (From)</label>
+            <input id="backupFromDate" type="date" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1" data-i18n="toDate">முடிவுத் தேதி (To)</label>
+            <input id="backupToDate" type="date" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs font-semibold" />
+          </div>
+        </div>
+        <button id="backupRangeBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs active:scale-[0.98]" data-i18n="downloadRangeBtn">⬇ Date to Date CSV டவுன்லோட்</button>
+      </div>
+
+      <!-- Full JSON Backup & Restore -->
+      <div class="space-y-2 pt-1 border-t border-slate-200">
+        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200" data-i18n="exportJson">💾 முழு Backup டவுன்லோட் (JSON)</button>
+        <label class="block w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs text-center hover:bg-slate-200 cursor-pointer">
+          <span data-i18n="importJson">📂 Backup Restore செய்ய (JSON)</span>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password / PIN Change Modal -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900" data-i18n="passwordModalTitle">பெயர் & Password / PIN மாற்ற</h3>
+        <button data-close="passwordModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-extrabold text-emerald-800">User 1</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="u1NameInput" type="text" placeholder="Sakthi" class="col-span-2 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
+            <input id="u1PinInput" type="text" inputmode="numeric" maxlength="10" placeholder="PIN" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-center" />
+          </div>
+        </div>
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-extrabold text-indigo-800">User 2</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="u2NameInput" type="text" placeholder="Varshini" class="col-span-2 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
+            <input id="u2PinInput" type="text" inputmode="numeric" maxlength="10" placeholder="PIN" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-center" />
+          </div>
+        </div>
+        <button id="saveUsersBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold active:scale-[0.98]" data-i18n="saveUsersBtn">பெயர் & PIN சேமிக்க</button>
+      </div>
     </div>
   </div>
 
@@ -630,41 +774,6 @@
     </div>
   </div>
 
-  <!-- Settings / 2-User Accounts / Backup Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900" data-i18n="settingsTitle">அமைப்புகள் & பேக்கப்</h3>
-        <button data-close="settingsModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
-
-      <!-- 2-User Profile Editor -->
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-        <div class="text-xs font-extrabold text-slate-700" data-i18n="usersSectionTitle">2 நபர் கணக்குகள் (Login Users)</div>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="u1NameInput" type="text" placeholder="User 1" class="col-span-2 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
-          <input id="u1PinInput" type="text" inputmode="numeric" maxlength="6" placeholder="PIN" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-center" />
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="u2NameInput" type="text" placeholder="User 2" class="col-span-2 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold" />
-          <input id="u2PinInput" type="text" inputmode="numeric" maxlength="6" placeholder="PIN" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-center" />
-        </div>
-        <button id="saveUsersBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" data-i18n="saveUsersBtn">பெயர் & PIN சேமிக்க</button>
-      </div>
-
-      <p class="text-[11px] text-slate-500" data-i18n="localNote">தரவுகள் இந்த போனிலேயே சேமிக்கப்படுகின்றன. பாதுகாப்பிற்கு Backup எடுத்துக்கொள்ளலாம்.</p>
-      <div class="space-y-2">
-        <button id="exportCsvBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs hover:bg-emerald-100" data-i18n="exportCsv">📄 Daily CSV எக்ஸ்போர்ட் (Excel)</button>
-        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200" data-i18n="exportJson">💾 முழு Backup டவுன்லோட் (JSON)</button>
-        <label class="block w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs text-center hover:bg-slate-200 cursor-pointer">
-          <span data-i18n="importJson">📂 Backup Restore செய்ய (JSON)</span>
-          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
-        </label>
-        <button id="resetDataBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs hover:bg-rose-100" data-i18n="resetData">🗑️ அனைத்துப் பதிவுகளையும் அழிக்க</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Confirm Modal -->
   <div id="confirmModal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-4">
     <div class="modal-anim bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl text-center space-y-3">
@@ -676,19 +785,28 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+  <!-- Toast with UNDO button -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[85] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-3 max-w-[92vw]">
+    <span id="toastMsg" class="truncate"></span>
+    <button id="toastUndoBtn" type="button" class="hidden text-amber-300 font-extrabold uppercase tracking-wide shrink-0 hover:underline">UNDO</button>
+  </div>
 
   <script>
     (() => {
-      const STORAGE_KEY = 'home_accounts_v2';
+      const STORAGE_KEY = 'home_accounts_v3';
 
       const I18N = {
         ta: {
           loginSubtitle: 'உள்நுழைய உங்கள் கணக்கைத் தேர்ந்தெடுக்கவும்',
-          loginPinLabel: '4-இலக்க PIN',
+          loginPinLabel: 'PIN / Password',
           loginSubmit: 'உள்நுழைய (Login)',
           wrongPin: 'தவறான PIN! மீண்டும் முயற்சிக்கவும்',
+          menuBackup: 'பேக்கப் & டவுன்லோட் (Backup)',
+          menuPassword: 'PIN / Password மாற்ற',
+          menuReport: 'செலவு சார்ட் (Report)',
+          menuLanguage: 'மொழி (Language)',
+          menuSwitchUser: 'நபர் மாற்ற (Switch User)',
+          localFooter: 'தரவுகள் இந்த போனிலேயே பாதுகாப்பாக சேமிக்கப்படுகின்றன.',
           monthlySummary: 'மாதாந்திர சுருக்கம்',
           balanceLabel: 'இந்த மாத கையிருப்பு (Balance)',
           cashInLabel: 'வரவு (Cash In)',
@@ -711,7 +829,7 @@
           filterIn: 'வரவு மட்டும்',
           filterOut: 'செலவு மட்டும்',
           filterAll: 'அனைத்தும்',
-          weeklySubtitle: 'வாராந்திரக் கட்டுகள் (Sunday)',
+          weeklySubtitle: 'வாராந்திரக் கட்டுகள் (Sun to Sat)',
           weeklyTotalLabel: 'இந்த வார மொத்தம்',
           addBtn: '+ சேர்க்க',
           addBtnShort: 'சேர்க்க',
@@ -726,53 +844,65 @@
           backBtn: '‹ பின்னால்',
           eventAddIn: '+ வரவு / மொய்',
           eventAddOut: '− செலவு சேர்க்க',
+          ascOrderNote: '↑ தேதி வரிசையில் (பழையது → புதுசு)',
           navHome: 'முகப்பு',
           navDaily: 'தினசரி',
           navWeekly: 'வாரம்',
           navMonthly: 'மாதம்',
           navEvents: 'ஈவென்ட்',
-          txModalTitle: 'புது என்ட்ரி சேர்க்க',
           amountLabel: 'தொகை (₹)',
           categoryLabel: 'வகை (Category)',
           modeLabel: 'பேமெண்ட் முறை',
           dateLabel: 'தேதி',
           noteLabel: 'குறிப்பு (Optional)',
           saveBtn: 'சேமிக்க',
-          newEventModalTitle: 'புது Function / Trip உருவாக்க',
           eventNameLabel: 'பெயர் (Title)',
           eventTypeLabel: 'வகை',
-          createEventSubmit: 'உருவாக்க',
-          descLabel: 'விவரம்',
+          extraDescLabel: 'கூடுதல் விவரம் / குறிப்பு',
+          descLabel: 'விவரம் (Title)',
           logDailyCheck: 'இதை Daily Cash Out கணக்குலயும் தானா சேர்க்கவும்',
           markPaidBtn: '✓ கட்டியாச்சு',
           billNameLabel: 'பில் பெயர்',
           amountZeroVar: 'தொகை (மாறும்னா 0)',
           dueDayLabel: 'தேதி (1–31)',
-          reportTitle: 'செலவு விவரம் (Report)',
-          noExpensesChart: 'இந்த மாதத்தில் இன்னும் செலவுப் பதிவுகள் இல்லை.',
-          settingsTitle: 'அமைப்புகள் & பேக்கப்',
-          usersSectionTitle: '2 நபர் கணக்குகள் (Login Users)',
-          saveUsersBtn: 'பெயர் & PIN சேமிக்க',
-          localNote: 'தரவுகள் இந்த போனிலேயே சேமிக்கப்படுகின்றன. பாதுகாப்பிற்கு Backup எடுத்துக்கொள்ளலாம்.',
-          exportCsv: '📄 Daily CSV எக்ஸ்போர்ட் (Excel)',
+          deleteBillBtn: '🗑️ இந்த பில்லை நீக்க',
+          backupModalTitle: 'பேக்கப் & டவுன்லோட்',
+          periodBackupTitle: 'காலவாரியான பேக்கப் (CSV / Excel)',
+          backupDailyLabel: '📅 Daily Backup (இன்று)',
+          backupWeeklyLabel: '📆 Weekly Backup (Sun to Sat)',
+          backupMonthlyLabel: '🗓️ Monthly Backup',
+          dateToDateTitle: 'Date to Date Backup Download',
+          fromDate: 'தொடக்கம் (From)',
+          toDate: 'முடிவு (To)',
+          downloadRangeBtn: '⬇ Date to Date CSV டவுன்லோட்',
           exportJson: '💾 முழு Backup டவுன்லோட் (JSON)',
           importJson: '📂 Backup Restore செய்ய (JSON)',
-          resetData: '🗑️ அனைத்துப் பதிவுகளையும் அழிக்க',
+          passwordModalTitle: 'பெயர் & Password / PIN மாற்ற',
+          saveUsersBtn: 'பெயர் & PIN சேமிக்க',
+          reportTitle: 'செலவு விவரம் (Report)',
+          noExpensesChart: 'இந்த மாதத்தில் இன்னும் செலவுப் பதிவுகள் இல்லை.',
+          resetData: 'அனைத்துப் பதிவுகளையும் அழிக்க',
           noBtn: 'வேண்டாம்',
           yesBtn: 'ஆம்',
           allPaidMsg: '🎉 இந்த மாத அனைத்து பில்களும் கட்டியாச்சு!',
           noRecentMsg: 'இன்னும் வரவு / செலவு பதிவு இல்லை.',
           noRecordsMsg: 'பதிவுகள் எதுவும் இல்லை.',
-          noEventsMsg: 'இன்னும் Functions / Trips எதுவும் இல்லை.<br/>மேல இருக்குற + புது ஈவென்ட் தட்டி ஆரம்பிக்கலாம் (எ.கா: கர்நாடகா மேரேஜ்).',
+          noEventsMsg: 'இன்னும் Functions / Trips எதுவும் இல்லை.<br/>மேல இருக்குற + புது ஈவென்ட் தட்டி ஆரம்பிக்கலாம்.',
           variableAmt: 'மாறும் தொகை',
           payBtn: 'கட்டவும்',
-          searchPlaceholder: 'தேடு: மளிகை, சோப்பு, பெட்ரோல்...'
+          searchPlaceholder: 'தேடு: காய்கறி, இறைச்சி, பால்...'
         },
         en: {
           loginSubtitle: 'Select your account to sign in',
-          loginPinLabel: '4-Digit PIN',
+          loginPinLabel: 'PIN / Password',
           loginSubmit: 'Login',
           wrongPin: 'Wrong PIN! Please try again',
+          menuBackup: 'Backup & Downloads',
+          menuPassword: 'Change PIN / Password',
+          menuReport: 'Expense Report',
+          menuLanguage: 'Language',
+          menuSwitchUser: 'Switch User',
+          localFooter: 'Data is safely stored locally on this device.',
           monthlySummary: 'Monthly Summary',
           balanceLabel: 'This Month Balance',
           cashInLabel: 'Cash In',
@@ -795,7 +925,7 @@
           filterIn: 'Cash In',
           filterOut: 'Cash Out',
           filterAll: 'All',
-          weeklySubtitle: 'Weekly Payments (Sunday)',
+          weeklySubtitle: 'Weekly Payments (Sun to Sat)',
           weeklyTotalLabel: 'This Week Total',
           addBtn: '+ Add',
           addBtnShort: 'Add',
@@ -810,47 +940,53 @@
           backBtn: '‹ Back',
           eventAddIn: '+ Gift / Income',
           eventAddOut: '− Add Expense',
+          ascOrderNote: '↑ Sorted by date (oldest → newest)',
           navHome: 'Home',
           navDaily: 'Daily',
           navWeekly: 'Weekly',
           navMonthly: 'Monthly',
           navEvents: 'Events',
-          txModalTitle: 'Add Daily Entry',
           amountLabel: 'Amount (₹)',
           categoryLabel: 'Category',
           modeLabel: 'Payment Mode',
           dateLabel: 'Date',
           noteLabel: 'Note (Optional)',
           saveBtn: 'Save',
-          newEventModalTitle: 'Create Function / Trip',
           eventNameLabel: 'Event Title',
           eventTypeLabel: 'Type',
-          createEventSubmit: 'Create',
-          descLabel: 'Description',
+          extraDescLabel: 'Extra Details / Description',
+          descLabel: 'Description (Title)',
           logDailyCheck: 'Also add automatically to Daily Cash Out',
           markPaidBtn: '✓ Mark as Paid',
           billNameLabel: 'Bill Name',
           amountZeroVar: 'Amount (0 if variable)',
           dueDayLabel: 'Due Day (1–31)',
-          reportTitle: 'Expense Report',
-          noExpensesChart: 'No expenses logged for this month yet.',
-          settingsTitle: 'Settings & Backup',
-          usersSectionTitle: '2-Person Accounts (Login Users)',
-          saveUsersBtn: 'Save Names & PINs',
-          localNote: 'Data is saved locally on this device. Download a backup anytime.',
-          exportCsv: '📄 Export Daily CSV (Excel)',
+          deleteBillBtn: '🗑️ Delete this bill',
+          backupModalTitle: 'Backup & Downloads',
+          periodBackupTitle: 'Period Backups (CSV / Excel)',
+          backupDailyLabel: '📅 Daily Backup (Today)',
+          backupWeeklyLabel: '📆 Weekly Backup (Sun to Sat)',
+          backupMonthlyLabel: '🗓️ Monthly Backup',
+          dateToDateTitle: 'Date to Date Backup Download',
+          fromDate: 'From Date',
+          toDate: 'To Date',
+          downloadRangeBtn: '⬇ Download Date to Date CSV',
           exportJson: '💾 Download Full Backup (JSON)',
           importJson: '📂 Restore Backup (JSON)',
-          resetData: '🗑️ Clear All Records',
+          passwordModalTitle: 'Change Names & PINs',
+          saveUsersBtn: 'Save Names & PINs',
+          reportTitle: 'Expense Report',
+          noExpensesChart: 'No expenses logged for this month yet.',
+          resetData: 'Clear All Records',
           noBtn: 'Cancel',
           yesBtn: 'Yes',
           allPaidMsg: '🎉 All monthly bills are paid!',
           noRecentMsg: 'No transactions yet.',
           noRecordsMsg: 'No records found.',
-          noEventsMsg: 'No Functions or Trips yet.<br/>Tap + New Event above (e.g., Karnataka Marriage).',
+          noEventsMsg: 'No Functions or Trips yet.<br/>Tap + New Event above to start.',
           variableAmt: 'Variable',
           payBtn: 'Pay',
-          searchPlaceholder: 'Search: groceries, soap, fuel...'
+          searchPlaceholder: 'Search: veg, meat, milk...'
         }
       };
 
@@ -862,8 +998,9 @@
         ],
         out: [
           { id: 'groceries', ta: 'மளிகை', en: 'Groceries', icon: '🛒' },
-          { id: 'veg_meat', ta: 'காய்கறி & இறைச்சி', en: 'Veg & Meat', icon: '🥦' },
-          { id: 'milk_water', ta: 'பால் & தண்ணீர்', en: 'Milk & Water', icon: '🥛' },
+          { id: 'vegetables', ta: 'காய்கறி', en: 'Vegetables', icon: '🥦' },
+          { id: 'meat', ta: 'இறைச்சி', en: 'Meat', icon: '🍖' },
+          { id: 'milk', ta: 'பால்', en: 'Milk', icon: '🥛' },
           { id: 'toiletries', ta: 'சோப்பு & பேஸ்ட்', en: 'Soap & Paste', icon: '🧴' },
           { id: 'beauty', ta: 'ஹேர் கட் & பியூட்டி', en: 'Haircut & Beauty', icon: '💇' },
           { id: 'gas', ta: 'கேஸ் சிலிண்டர்', en: 'Gas Cylinder', icon: '🔥' },
@@ -887,8 +1024,8 @@
       };
 
       const DEFAULT_USERS = [
-        { id: 'u1', name: 'User 1', pin: '1234', color: 'bg-emerald-600' },
-        { id: 'u2', name: 'User 2', pin: '5678', color: 'bg-indigo-600' },
+        { id: 'u1', name: 'Sakthi', pin: '1234', color: 'bg-emerald-600' },
+        { id: 'u2', name: 'Varshini', pin: '5678', color: 'bg-indigo-600' },
       ];
 
       const DEFAULT_WEEKLY = [
@@ -923,6 +1060,11 @@
         d.setDate(d.getDate() - d.getDay());
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       }
+      function getSaturdayFromSunday(sunISO) {
+        const [y, m, d] = sunISO.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + 6);
+        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      }
       function formatINR(num) { return '₹' + (Number(num) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
       function formatDateShort(iso) {
         if (!iso) return '';
@@ -938,6 +1080,15 @@
         return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
       }
 
+      function migrateUsers(users) {
+        if (!Array.isArray(users) || users.length !== 2) return JSON.parse(JSON.stringify(DEFAULT_USERS));
+        return users.map((u, idx) => {
+          const def = DEFAULT_USERS[idx];
+          const nm = (!u.name || u.name === `User ${idx + 1}`) ? def.name : u.name;
+          return { ...def, ...u, name: nm };
+        });
+      }
+
       function loadState() {
         const fallback = {
           lang: 'ta',
@@ -947,15 +1098,15 @@
           monthlyItems: JSON.parse(JSON.stringify(DEFAULT_MONTHLY)),
           weeklyStatus: {},
           monthlyStatus: {},
-          events: [], // { id, name, type, date, items: [{id, type, desc, amount, mode, date, addedBy}] }
+          events: [],
         };
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('home_accounts_ta_v1');
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('home_accounts_v2') || localStorage.getItem('home_accounts_ta_v1');
           if (!raw) return fallback;
           const p = JSON.parse(raw);
           return {
             lang: p.lang === 'en' ? 'en' : 'ta',
-            users: Array.isArray(p.users) && p.users.length === 2 ? p.users : fallback.users,
+            users: migrateUsers(p.users),
             transactions: Array.isArray(p.transactions) ? p.transactions : [],
             weeklyItems: Array.isArray(p.weeklyItems) && p.weeklyItems.length ? p.weeklyItems : fallback.weeklyItems,
             monthlyItems: Array.isArray(p.monthlyItems) && p.monthlyItems.length ? p.monthlyItems : fallback.monthlyItems,
@@ -983,26 +1134,57 @@
       let activeEventId = null;
       let chartInstance = null;
       let confirmCallback = null;
+      let lastUndoAction = null;
+      let toastTimer = null;
 
       function t(key) {
         return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ta[key] || key;
       }
       function getCatInfo(type, id) {
+        if (id === 'veg_meat') return { id, label: state.lang === 'en' ? 'Vegetables' : 'காய்கறி', icon: '🥦' };
+        if (id === 'milk_water') return { id, label: state.lang === 'en' ? 'Milk' : 'பால்', icon: '🥛' };
         const found = (CATEGORIES[type] || []).find(c => c.id === id);
         if (!found) return { id, label: id, icon: '📌' };
         return { id, label: state.lang === 'en' ? found.en : found.ta, icon: found.icon };
       }
 
-      function showToast(msg) {
+      // Toast with optional UNDO handler
+      function showToast(msg, undoFn = null) {
         const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden', 'toast-anim');
-        void el.offsetWidth;
-        el.classList.add('toast-anim');
-        setTimeout(() => el.classList.add('hidden'), 2450);
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        lastUndoAction = undoFn;
+        undoBtn.classList.toggle('hidden', !undoFn);
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          lastUndoAction = null;
+        }, undoFn ? 5200 : 2500);
       }
+
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (lastUndoAction) {
+          const fn = lastUndoAction;
+          lastUndoAction = null;
+          fn();
+          if (toastTimer) clearTimeout(toastTimer);
+          document.getElementById('toast').classList.add('hidden');
+          showToast(state.lang === 'ta' ? 'மீட்டெடுக்கப்பட்டது ✓' : 'Restored ✓');
+        }
+      });
+
       function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
       function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+      function openDrawer() {
+        document.getElementById('drawerUserName').textContent = currentUser ? currentUser.name : state.users[0].name;
+        document.getElementById('drawerUserAvatar').textContent = (currentUser ? currentUser.name : state.users[0].name).charAt(0).toUpperCase();
+        document.getElementById('drawerLangBadge').textContent = state.lang === 'ta' ? 'தமிழ்' : 'English';
+        document.getElementById('drawerOverlay').classList.remove('hidden');
+      }
+      function closeDrawer() { document.getElementById('drawerOverlay').classList.add('hidden'); }
+
       function askConfirm(text, onOk) {
         document.getElementById('confirmText').textContent = text;
         confirmCallback = onOk;
@@ -1014,6 +1196,7 @@
         const toggleLabel = state.lang === 'ta' ? 'EN' : 'தமிழ்';
         document.getElementById('langToggleBtn').textContent = toggleLabel;
         document.getElementById('loginLangToggle').textContent = toggleLabel;
+        document.getElementById('drawerLangBadge').textContent = state.lang === 'ta' ? 'தமிழ்' : 'English';
         document.querySelectorAll('[data-i18n]').forEach(el => {
           el.textContent = t(el.dataset.i18n);
         });
@@ -1031,7 +1214,7 @@
         applyLanguage();
       }
 
-      // Login Logic
+      // Login
       function renderLoginUsers() {
         const grid = document.getElementById('loginUserGrid');
         grid.innerHTML = state.users.map(u => {
@@ -1046,8 +1229,7 @@
             </button>
           `;
         }).join('');
-        const hintEl = document.getElementById('loginHint');
-        hintEl.textContent = `Default PIN — ${state.users[0].name}: ${state.users[0].pin} • ${state.users[1].name}: ${state.users[1].pin}`;
+        document.getElementById('loginHint').textContent = `Default PIN — ${state.users[0].name}: ${state.users[0].pin} • ${state.users[1].name}: ${state.users[1].pin}`;
       }
 
       document.getElementById('loginUserGrid').addEventListener('click', (e) => {
@@ -1078,17 +1260,53 @@
         renderAll();
       });
 
-      document.getElementById('logoutBtn').addEventListener('click', () => {
+      function doLogout() {
+        closeDrawer();
         currentUser = null;
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
         renderLoginUsers();
+      }
+
+      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerOverlay').addEventListener('click', (e) => { if (e.target.id === 'drawerOverlay') closeDrawer(); });
+      document.getElementById('drawerLangBtn').addEventListener('click', toggleLanguage);
+      document.getElementById('drawerSwitchUserBtn').addEventListener('click', doLogout);
+      document.getElementById('drawerReportBtn').addEventListener('click', () => { closeDrawer(); renderReportModal(); openModal('reportModal'); });
+      document.getElementById('drawerBackupBtn').addEventListener('click', () => { closeDrawer(); openBackupModal(); });
+      document.getElementById('drawerPasswordBtn').addEventListener('click', () => {
+        closeDrawer();
+        document.getElementById('u1NameInput').value = state.users[0].name;
+        document.getElementById('u1PinInput').value = state.users[0].pin;
+        document.getElementById('u2NameInput').value = state.users[1].name;
+        document.getElementById('u2PinInput').value = state.users[1].pin;
+        openModal('passwordModal');
+      });
+      document.getElementById('drawerResetBtn').addEventListener('click', () => {
+        closeDrawer();
+        askConfirm(state.lang === 'ta' ? 'அனைத்துப் பதிவுகளையும் அழிக்க வேண்டுமா?' : 'Clear all transactions & event entries?', () => {
+          const snapshot = {
+            transactions: JSON.parse(JSON.stringify(state.transactions)),
+            weeklyStatus: JSON.parse(JSON.stringify(state.weeklyStatus)),
+            monthlyStatus: JSON.parse(JSON.stringify(state.monthlyStatus)),
+            events: JSON.parse(JSON.stringify(state.events)),
+          };
+          state.transactions = []; state.weeklyStatus = {}; state.monthlyStatus = {}; state.events = [];
+          saveState(); renderAll();
+          showToast(state.lang === 'ta' ? 'அனைத்துப் பதிவுகளும் அழிக்கப்பட்டன' : 'All records cleared', () => {
+            state.transactions = snapshot.transactions;
+            state.weeklyStatus = snapshot.weeklyStatus;
+            state.monthlyStatus = snapshot.monthlyStatus;
+            state.events = snapshot.events;
+            saveState(); renderAll();
+          });
+        });
       });
 
       document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
       document.getElementById('loginLangToggle').addEventListener('click', toggleLanguage);
 
-      // Navigation
       function switchTab(tab) {
         activeTab = tab;
         if (tab !== 'events') activeEventId = null;
@@ -1100,13 +1318,14 @@
         renderAll();
       }
 
-      function populateCategoryOptions(type) {
+      function populateCategoryOptions(type, selectedId = null) {
         const select = document.getElementById('txCategory');
         const list = CATEGORIES[type] || [];
         select.innerHTML = list.map(c => `<option value="${c.id}">${c.icon} ${state.lang === 'en' ? c.en : c.ta}</option>`).join('');
+        if (selectedId && list.some(c => c.id === selectedId)) select.value = selectedId;
       }
 
-      function setTxType(type) {
+      function setTxType(type, selectedCat = null) {
         document.getElementById('txTypeInput').value = type;
         const btnOut = document.getElementById('txTypeOut');
         const btnIn = document.getElementById('txTypeIn');
@@ -1117,15 +1336,30 @@
           btnIn.className = 'py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white shadow-sm';
           btnOut.className = 'py-2 rounded-lg text-sm font-bold text-slate-600';
         }
-        populateCategoryOptions(type);
+        populateCategoryOptions(type, selectedCat);
       }
 
       function openNewTxModal(defaultType = 'out') {
         document.getElementById('txForm').reset();
+        document.getElementById('txEditId').value = '';
+        document.getElementById('txModalHeading').textContent = state.lang === 'ta' ? 'புது என்ட்ரி சேர்க்க' : 'Add Daily Entry';
         document.getElementById('txDate').value = todayISO();
         setTxType(defaultType);
         openModal('txModal');
         setTimeout(() => document.getElementById('txAmount').focus(), 100);
+      }
+
+      function openEditTxModal(txId) {
+        const tx = state.transactions.find(x => x.id === txId);
+        if (!tx) return;
+        document.getElementById('txEditId').value = tx.id;
+        document.getElementById('txModalHeading').textContent = state.lang === 'ta' ? 'என்ட்ரி திருத்த' : 'Edit Entry';
+        setTxType(tx.type, tx.category);
+        document.getElementById('txAmount').value = tx.amount;
+        document.getElementById('txMode').value = tx.mode || 'Cash';
+        document.getElementById('txDate').value = tx.date || todayISO();
+        document.getElementById('txNote').value = tx.note || '';
+        openModal('txModal');
       }
 
       function openPayModal(kind, id) {
@@ -1146,12 +1380,16 @@
         const map = kind === 'weekly' ? state.weeklyStatus : state.monthlyStatus;
         const st = map[key];
         if (!st) return;
-        askConfirm(state.lang === 'ta' ? 'மீண்டும் Pending-ஆ மாற்ற வேண்டுமா?' : 'Change back to Pending?', () => {
-          if (st.txId) state.transactions = state.transactions.filter(tx => tx.id !== st.txId);
-          delete map[key];
-          saveState();
-          renderAll();
-          showToast('Pending');
+        const prevStatus = JSON.parse(JSON.stringify(st));
+        const prevTx = st.txId ? state.transactions.find(tx => tx.id === st.txId) : null;
+        if (st.txId) state.transactions = state.transactions.filter(tx => tx.id !== st.txId);
+        delete map[key];
+        saveState();
+        renderAll();
+        showToast(state.lang === 'ta' ? 'Pending-ஆ மாற்றப்பட்டது' : 'Marked Pending', () => {
+          map[key] = prevStatus;
+          if (prevTx) state.transactions.push(prevTx);
+          saveState(); renderAll();
         });
       }
 
@@ -1159,12 +1397,15 @@
         document.getElementById('billEditKind').value = kind;
         document.getElementById('billEditId').value = itemId || '';
         document.getElementById('billEditDayWrap').classList.toggle('hidden', kind === 'weekly');
+        const delBtn = document.getElementById('billDeleteBtn');
         if (itemId) {
           const item = (kind === 'weekly' ? state.weeklyItems : state.monthlyItems).find(x => x.id === itemId);
+          if (!item) return;
           document.getElementById('billEditTitle').textContent = state.lang === 'ta' ? 'பில் விவரம் மாற்ற' : 'Edit Bill';
           document.getElementById('billEditName').value = item.name;
           document.getElementById('billEditAmount').value = item.amount || '';
           if (kind === 'monthly') document.getElementById('billEditDay').value = item.dueDay || '';
+          delBtn.classList.remove('hidden');
         } else {
           document.getElementById('billEditTitle').textContent = kind === 'weekly'
             ? (state.lang === 'ta' ? 'புது வாரக் கட்டு' : 'New Weekly Bill')
@@ -1172,9 +1413,30 @@
           document.getElementById('billEditName').value = '';
           document.getElementById('billEditAmount').value = '';
           document.getElementById('billEditDay').value = '';
+          delBtn.classList.add('hidden');
         }
         openModal('billEditModal');
       }
+
+      function deleteRecurringBill() {
+        const kind = document.getElementById('billEditKind').value;
+        const id = document.getElementById('billEditId').value;
+        if (!id) return;
+        const arr = kind === 'weekly' ? state.weeklyItems : state.monthlyItems;
+        const idx = arr.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const removed = JSON.parse(JSON.stringify(arr[idx]));
+        arr.splice(idx, 1);
+        saveState();
+        closeModal('billEditModal');
+        renderAll();
+        showToast(`${removed.name} deleted`, () => {
+          arr.splice(idx, 0, removed);
+          saveState(); renderAll();
+        });
+      }
+
+      document.getElementById('billDeleteBtn').addEventListener('click', deleteRecurringBill);
 
       function getMonthTransactions(mk) {
         return state.transactions
@@ -1182,11 +1444,11 @@
           .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
       }
 
-      function renderTxCard(tx, allowDelete = true) {
+      function renderTxCard(tx, showActions = true) {
         const cat = getCatInfo(tx.type, tx.category);
         const isIn = tx.type === 'in';
         return `
-          <div class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-xs flex items-center justify-between gap-2.5">
+          <div class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-xs flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-10 h-10 rounded-xl ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} flex items-center justify-center text-lg shrink-0">${cat.icon}</div>
               <div class="min-w-0">
@@ -1199,9 +1461,12 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <div class="text-sm font-extrabold ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? '+' : '−'}${formatINR(tx.amount)}</div>
-              ${allowDelete ? `<button data-del-tx="${tx.id}" type="button" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center">✕</button>` : ''}
+            <div class="flex items-center gap-1 shrink-0">
+              <div class="text-sm font-extrabold mr-1 ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? '+' : '−'}${formatINR(tx.amount)}</div>
+              ${showActions ? `
+                <button data-edit-tx="${tx.id}" type="button" title="Edit" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center text-xs">✎</button>
+                <button data-del-tx="${tx.id}" type="button" title="Delete" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs">✕</button>
+              ` : ''}
             </div>
           </div>
         `;
@@ -1252,19 +1517,22 @@
         if (!pendingItems.length) {
           pendingEl.innerHTML = `<div class="text-xs text-emerald-700 bg-emerald-50 rounded-xl p-3 text-center font-semibold">${t('allPaidMsg')}</div>`;
         } else {
-          pendingEl.innerHTML = pendingItems.sort((a, b) => (a.dueDay || 99) - (b.dueDay || 99)).slice(0, 4).map(item => `
+          pendingEl.innerHTML = pendingItems.sort((a, b) => (a.dueDay || 99) - (b.dueDay || 99)).slice(0, 5).map(item => `
             <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
                 <div class="text-[11px] text-slate-500">${item.dueDay ? `Date ${item.dueDay}` : (item.noteTag || 'Flexible')} • ${item.amount > 0 ? formatINR(item.amount) : t('variableAmt')}</div>
               </div>
-              <button data-pay-kind="monthly" data-pay-id="${item.id}" type="button" class="shrink-0 bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg active:scale-95">${t('payBtn')}</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-edit-kind="monthly" data-edit-id="${item.id}" type="button" title="Edit" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs">✎</button>
+                <button data-pay-kind="monthly" data-pay-id="${item.id}" type="button" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg active:scale-95">${t('payBtn')}</button>
+              </div>
             </div>
           `).join('');
         }
 
         const recentEl = document.getElementById('homeRecentList');
-        recentEl.innerHTML = mTx.length ? mTx.slice(0, 4).map(x => renderTxCard(x, false)).join('') : `<div class="text-xs text-slate-500 text-center py-4">${t('noRecentMsg')}</div>`;
+        recentEl.innerHTML = mTx.length ? mTx.slice(0, 4).map(x => renderTxCard(x, true)).join('') : `<div class="text-xs text-slate-500 text-center py-4">${t('noRecentMsg')}</div>`;
       }
 
       function renderDaily() {
@@ -1291,7 +1559,8 @@
       }
 
       function renderWeekly() {
-        document.getElementById('weeklySundayLabel').textContent = `${state.lang === 'ta' ? 'ஞாயிறு' : 'Sunday'}, ${formatDateFull(currentSundayISO)}`;
+        const satISO = getSaturdayFromSunday(currentSundayISO);
+        document.getElementById('weeklyRangeLabel').textContent = `${formatDateShort(currentSundayISO)} – ${formatDateShort(satISO)}`;
         let total = 0, paid = 0;
         const html = state.weeklyItems.map(item => {
           total += Number(item.amount || 0);
@@ -1320,7 +1589,7 @@
           `;
         }).join('');
         document.getElementById('weeklySummaryAmt').textContent = `${formatINR(paid)} / ${formatINR(total)}`;
-        document.getElementById('weeklyList').innerHTML = html;
+        document.getElementById('weeklyList').innerHTML = html || `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500">${t('noRecordsMsg')}</div>`;
       }
 
       function renderMonthly() {
@@ -1355,7 +1624,7 @@
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isPaid ? 'border-emerald-200 bg-emerald-50/35' : overdue ? 'border-rose-200' : 'border-slate-200/80'} flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-10 rounded-xl ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'} flex flex-col items-center justify-center shrink-0 leading-none">
-                  <span class="text-[8px] font-bold uppercase text-slate-500">${item.dueDay ? 'DATE' : (item.noteTag ? 'FLEX' : 'FLEX')}</span>
+                  <span class="text-[8px] font-bold uppercase text-slate-500">${item.dueDay ? 'DATE' : 'FLEX'}</span>
                   <span class="text-sm font-extrabold">${item.dueDay ? item.dueDay : '—'}</span>
                 </div>
                 <div class="min-w-0">
@@ -1381,7 +1650,7 @@
         }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200/80">${t('noRecordsMsg')}</div>`;
       }
 
-      // Events / Trips rendering
+      // Events / Trips rendering (items sorted by date ASCENDING!)
       function renderEvents() {
         const listView = document.getElementById('eventsListView');
         const detailView = document.getElementById('eventDetailView');
@@ -1393,25 +1662,39 @@
           const typeInfo = EVENT_TYPES[ev.type] || EVENT_TYPES.trip;
           document.getElementById('detailEventTitle').textContent = `${typeInfo.icon} ${ev.name}`;
           document.getElementById('detailEventMeta').textContent = `${formatDateFull(ev.date)} • ${state.lang === 'en' ? typeInfo.en : typeInfo.ta}`;
+
+          const descBox = document.getElementById('detailEventDescBox');
+          if (ev.desc && ev.desc.trim()) {
+            descBox.textContent = ev.desc.trim();
+            descBox.classList.remove('hidden');
+          } else {
+            descBox.classList.add('hidden');
+          }
+
           const totIn = ev.items.filter(i => i.type === 'in').reduce((s, i) => s + Number(i.amount), 0);
           const totOut = ev.items.filter(i => i.type === 'out').reduce((s, i) => s + Number(i.amount), 0);
           document.getElementById('detailTotalIn').textContent = formatINR(totIn);
           document.getElementById('detailTotalOut').textContent = formatINR(totOut);
           document.getElementById('detailTotalNet').textContent = formatINR(totIn - totOut);
 
-          const sorted = [...ev.items].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          // ASCENDING order by date (oldest -> newest)
+          const sorted = [...ev.items].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
           document.getElementById('eventItemsList').innerHTML = sorted.length ? sorted.map(it => {
             const isIn = it.type === 'in';
             return `
-              <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(it.desc)}</div>
-                  <div class="text-[11px] text-slate-500">${formatDateShort(it.date)} • ${escapeHtml(it.mode)} ${it.addedBy ? `• <span class="text-indigo-700 font-semibold">${escapeHtml(it.addedBy)}</span>` : ''}</div>
+              <div class="bg-white rounded-xl p-3 border border-slate-200/80 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(it.desc)}</div>
+                    <div class="text-[11px] text-slate-500">${formatDateShort(it.date)} • ${escapeHtml(it.mode)} ${it.addedBy ? `• <span class="text-indigo-700 font-semibold">${escapeHtml(it.addedBy)}</span>` : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-sm font-extrabold mr-1 ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? '+' : '−'}${formatINR(it.amount)}</span>
+                    <button data-edit-evitem="${it.id}" type="button" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs">✎</button>
+                    <button data-del-evitem="${it.id}" type="button" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs">✕</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-sm font-extrabold ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? '+' : '−'}${formatINR(it.amount)}</span>
-                  <button data-del-evitem="${it.id}" type="button" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">✕</button>
-                </div>
+                ${it.notes ? `<div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 whitespace-pre-line">${escapeHtml(it.notes)}</div>` : ''}
               </div>
             `;
           }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200/80">${t('noRecordsMsg')}</div>`;
@@ -1428,7 +1711,7 @@
             const totIn = ev.items.filter(i => i.type === 'in').reduce((s, i) => s + Number(i.amount), 0);
             const totOut = ev.items.filter(i => i.type === 'out').reduce((s, i) => s + Number(i.amount), 0);
             return `
-              <div data-open-event="${ev.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 cursor-pointer active:scale-[0.99] transition space-y-2.5">
+              <div data-open-event="${ev.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 cursor-pointer active:scale-[0.99] transition space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl shrink-0">${typeInfo.icon}</div>
@@ -1439,6 +1722,7 @@
                   </div>
                   <span class="text-slate-400 font-bold">›</span>
                 </div>
+                ${ev.desc ? `<div class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(ev.desc)}</div>` : ''}
                 <div class="grid grid-cols-2 gap-2 text-xs">
                   <div class="bg-emerald-50 text-emerald-800 rounded-xl px-3 py-1.5 font-bold">${t('inShort')}: ${formatINR(totIn)}</div>
                   <div class="bg-rose-50 text-rose-700 rounded-xl px-3 py-1.5 font-bold">${t('outShort')}: ${formatINR(totOut)}</div>
@@ -1496,6 +1780,86 @@
         }).join('');
       }
 
+      // Backup Modal helpers
+      function openBackupModal() {
+        const td = todayISO();
+        const satISO = getSaturdayFromSunday(currentSundayISO);
+        const mk = toMonthKey(currentMonthDate);
+        document.getElementById('backupDailyDate').textContent = formatDateShort(td);
+        document.getElementById('backupWeeklyRange').textContent = `${formatDateShort(currentSundayISO)} – ${formatDateShort(satISO)}`;
+        document.getElementById('backupMonthlyLabelSub').textContent = `${MONTH_NAMES[currentMonthDate.getMonth()].slice(0,3)} ${currentMonthDate.getFullYear()}`;
+        document.getElementById('backupFromDate').value = `${mk}-01`;
+        document.getElementById('backupToDate').value = td;
+        openModal('backupModal');
+      }
+
+      function downloadCsvForRange(fromISO, toISO, fileLabel) {
+        const rows = [];
+        // Daily transactions in range
+        state.transactions
+          .filter(x => x.date >= fromISO && x.date <= toISO)
+          .forEach(x => {
+            rows.push([
+              x.date, 'Daily', x.type === 'in' ? 'Cash In' : 'Cash Out',
+              getCatInfo(x.type, x.category).label, x.amount, x.mode || 'Cash', x.addedBy || '',
+              `"${String(x.note || '').replace(/"/g, '""')}"`
+            ]);
+          });
+        // Event items in range
+        state.events.forEach(ev => {
+          ev.items.filter(i => i.date >= fromISO && i.date <= toISO).forEach(i => {
+            const combinedNote = [i.desc, i.notes].filter(Boolean).join(' - ');
+            rows.push([
+              i.date, `Event: ${ev.name}`, i.type === 'in' ? 'Income' : 'Expense',
+              ev.type, i.amount, i.mode || 'Cash', i.addedBy || '',
+              `"${String(combinedNote).replace(/"/g, '""')}"`
+            ]);
+          });
+        });
+
+        if (!rows.length) {
+          showToast(t('noRecordsMsg'));
+          return;
+        }
+        rows.sort((a, b) => a[0].localeCompare(b[0]));
+        const header = ['Date','Section','Type','Category','Amount','Mode','AddedBy','Note'];
+        const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `home_accounts_${fileLabel}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Downloaded ${fileLabel}.csv ✓`);
+      }
+
+      document.getElementById('backupDailyBtn').addEventListener('click', () => {
+        const td = todayISO();
+        downloadCsvForRange(td, td, `daily_${td}`);
+      });
+      document.getElementById('backupWeeklyBtn').addEventListener('click', () => {
+        const sat = getSaturdayFromSunday(currentSundayISO);
+        downloadCsvForRange(currentSundayISO, sat, `weekly_${currentSundayISO}_to_${sat}`);
+      });
+      document.getElementById('backupMonthlyBtn').addEventListener('click', () => {
+        const y = currentMonthDate.getFullYear();
+        const m = currentMonthDate.getMonth();
+        const last = new Date(y, m + 1, 0).getDate();
+        const fromISO = `${y}-${pad(m + 1)}-01`;
+        const toISO = `${y}-${pad(m + 1)}-${pad(last)}`;
+        downloadCsvForRange(fromISO, toISO, `monthly_${y}-${pad(m + 1)}`);
+      });
+      document.getElementById('backupRangeBtn').addEventListener('click', () => {
+        const fromISO = document.getElementById('backupFromDate').value;
+        const toISO = document.getElementById('backupToDate').value;
+        if (!fromISO || !toISO || fromISO > toISO) {
+          showToast(state.lang === 'ta' ? 'சரியான தேதியைத் தேர்ந்தெடுக்கவும்' : 'Select a valid date range');
+          return;
+        }
+        downloadCsvForRange(fromISO, toISO, `${fromISO}_to_${toISO}`);
+      });
+
       function renderAll() {
         renderHome();
         renderDaily();
@@ -1529,18 +1893,11 @@
       document.getElementById('addMonthlyItemBtn').addEventListener('click', () => openBillEditModal('monthly'));
       document.getElementById('openReportBtn').addEventListener('click', () => { renderReportModal(); openModal('reportModal'); });
 
-      document.getElementById('openSettingsBtn').addEventListener('click', () => {
-        document.getElementById('u1NameInput').value = state.users[0].name;
-        document.getElementById('u1PinInput').value = state.users[0].pin;
-        document.getElementById('u2NameInput').value = state.users[1].name;
-        document.getElementById('u2PinInput').value = state.users[1].pin;
-        openModal('settingsModal');
-      });
-
+      // Save Users (Sakthi / Varshini & PINs)
       document.getElementById('saveUsersBtn').addEventListener('click', () => {
-        const n1 = document.getElementById('u1NameInput').value.trim() || 'User 1';
+        const n1 = document.getElementById('u1NameInput').value.trim() || 'Sakthi';
         const p1 = document.getElementById('u1PinInput').value.trim() || '1234';
-        const n2 = document.getElementById('u2NameInput').value.trim() || 'User 2';
+        const n2 = document.getElementById('u2NameInput').value.trim() || 'Varshini';
         const p2 = document.getElementById('u2PinInput').value.trim() || '5678';
         state.users[0].name = n1; state.users[0].pin = p1;
         state.users[1].name = n2; state.users[1].pin = p2;
@@ -1550,76 +1907,107 @@
         }
         saveState();
         renderLoginUsers();
-        showToast(state.lang === 'ta' ? 'பெயர் & PIN சேமிக்கப்பட்டது' : 'Users updated');
+        closeModal('passwordModal');
+        showToast(state.lang === 'ta' ? 'பெயர் & PIN மாற்றப்பட்டது ✓' : 'Names & PINs updated ✓');
       });
 
       // Events actions
       document.getElementById('createEventBtn').addEventListener('click', () => {
         document.getElementById('eventForm').reset();
+        document.getElementById('eventEditId').value = '';
+        document.getElementById('eventModalHeading').textContent = state.lang === 'ta' ? 'புது Function / Trip உருவாக்க' : 'Create Function / Trip';
         document.getElementById('eventDateInput').value = todayISO();
+        openModal('eventModal');
+      });
+      document.getElementById('editEventMetaBtn').addEventListener('click', () => {
+        const ev = state.events.find(x => x.id === activeEventId);
+        if (!ev) return;
+        document.getElementById('eventEditId').value = ev.id;
+        document.getElementById('eventModalHeading').textContent = state.lang === 'ta' ? 'ஈவென்ட் திருத்த' : 'Edit Event';
+        document.getElementById('eventNameInput').value = ev.name;
+        document.getElementById('eventTypeInput').value = ev.type;
+        document.getElementById('eventDateInput').value = ev.date;
+        document.getElementById('eventDescInput').value = ev.desc || '';
         openModal('eventModal');
       });
       document.getElementById('eventForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const editId = document.getElementById('eventEditId').value;
         const name = document.getElementById('eventNameInput').value.trim();
+        const type = document.getElementById('eventTypeInput').value;
+        const date = document.getElementById('eventDateInput').value || todayISO();
+        const desc = document.getElementById('eventDescInput').value.trim();
         if (!name) return;
-        const ev = {
-          id: 'ev_' + Date.now(),
-          name,
-          type: document.getElementById('eventTypeInput').value,
-          date: document.getElementById('eventDateInput').value || todayISO(),
-          items: []
-        };
-        state.events.push(ev);
-        saveState();
-        closeModal('eventModal');
-        activeEventId = ev.id;
-        renderEvents();
-        showToast('Event created ✓');
+        if (editId) {
+          const ev = state.events.find(x => x.id === editId);
+          if (ev) { ev.name = name; ev.type = type; ev.date = date; ev.desc = desc; }
+        } else {
+          const ev = { id: 'ev_' + Date.now(), name, type, date, desc, items: [] };
+          state.events.push(ev);
+          activeEventId = ev.id;
+        }
+        saveState(); closeModal('eventModal'); renderAll(); showToast('Saved ✓');
       });
       document.getElementById('backToEventsBtn').addEventListener('click', () => { activeEventId = null; renderEvents(); });
       document.getElementById('deleteEventBtn').addEventListener('click', () => {
-        askConfirm(state.lang === 'ta' ? 'இந்த முழு ஈவென்ட்டையும் நீக்க வேண்டுமா?' : 'Delete this entire event?', () => {
-          state.events = state.events.filter(e => e.id !== activeEventId);
-          activeEventId = null;
-          saveState();
-          renderAll();
-          showToast('Event deleted');
+        const idx = state.events.findIndex(e => e.id === activeEventId);
+        if (idx === -1) return;
+        const removed = JSON.parse(JSON.stringify(state.events[idx]));
+        state.events.splice(idx, 1);
+        activeEventId = null;
+        saveState(); renderAll();
+        showToast(`${removed.name} deleted`, () => {
+          state.events.splice(idx, 0, removed);
+          activeEventId = removed.id;
+          saveState(); renderAll();
         });
       });
-      document.getElementById('detailAddInBtn').addEventListener('click', () => {
+
+      function openEventItemModal(type, itemId = null) {
         document.getElementById('eventItemForm').reset();
-        document.getElementById('eventItemType').value = 'in';
-        document.getElementById('eventItemDate').value = todayISO();
-        document.getElementById('eventItemModalTitle').textContent = t('eventAddIn');
+        document.getElementById('eventItemEditId').value = itemId || '';
+        document.getElementById('eventItemType').value = type;
+        if (itemId) {
+          const ev = state.events.find(x => x.id === activeEventId);
+          const it = ev ? ev.items.find(i => i.id === itemId) : null;
+          if (!it) return;
+          document.getElementById('eventItemModalTitle').textContent = state.lang === 'ta' ? 'கணக்கு திருத்த' : 'Edit Entry';
+          document.getElementById('eventItemDesc').value = it.desc;
+          document.getElementById('eventItemAmount').value = it.amount;
+          document.getElementById('eventItemMode').value = it.mode || 'Cash';
+          document.getElementById('eventItemDate').value = it.date || todayISO();
+          document.getElementById('eventItemNotes').value = it.notes || '';
+        } else {
+          document.getElementById('eventItemModalTitle').textContent = type === 'in' ? t('eventAddIn') : t('eventAddOut');
+          document.getElementById('eventItemDate').value = todayISO();
+        }
         openModal('eventItemModal');
-      });
-      document.getElementById('detailAddOutBtn').addEventListener('click', () => {
-        document.getElementById('eventItemForm').reset();
-        document.getElementById('eventItemType').value = 'out';
-        document.getElementById('eventItemDate').value = todayISO();
-        document.getElementById('eventItemModalTitle').textContent = t('eventAddOut');
-        openModal('eventItemModal');
-      });
+      }
+
+      document.getElementById('detailAddInBtn').addEventListener('click', () => openEventItemModal('in'));
+      document.getElementById('detailAddOutBtn').addEventListener('click', () => openEventItemModal('out'));
       document.getElementById('eventItemForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const ev = state.events.find(x => x.id === activeEventId);
         if (!ev) return;
+        const editId = document.getElementById('eventItemEditId').value;
         const amt = parseFloat(document.getElementById('eventItemAmount').value);
         if (!amt || amt <= 0) return;
-        ev.items.push({
-          id: 'ei_' + Date.now(),
+        const payload = {
           type: document.getElementById('eventItemType').value,
           desc: document.getElementById('eventItemDesc').value.trim(),
           amount: amt,
           mode: document.getElementById('eventItemMode').value,
           date: document.getElementById('eventItemDate').value || todayISO(),
-          addedBy: currentUser ? currentUser.name : ''
-        });
-        saveState();
-        closeModal('eventItemModal');
-        renderAll();
-        showToast('Added ✓');
+          notes: document.getElementById('eventItemNotes').value.trim(),
+        };
+        if (editId) {
+          const it = ev.items.find(i => i.id === editId);
+          if (it) Object.assign(it, payload);
+        } else {
+          ev.items.push({ id: 'ei_' + Date.now(), ...payload, addedBy: currentUser ? currentUser.name : '', createdAt: Date.now() });
+        }
+        saveState(); closeModal('eventItemModal'); renderAll(); showToast('Saved ✓');
       });
 
       // Confirm modal
@@ -1629,7 +2017,7 @@
         if (fn) fn();
       });
 
-      // Filter buttons
+      // Filters
       document.querySelectorAll('.daily-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           dailyFilter = btn.dataset.dailyFilter;
@@ -1654,7 +2042,7 @@
         });
       });
 
-      // Delegated clicks
+      // Delegated clicks with INSTANT UNDO on deletes!
       document.body.addEventListener('click', (e) => {
         const pay = e.target.closest('[data-pay-kind]');
         if (pay) { openPayModal(pay.dataset.payKind, pay.dataset.payId); return; }
@@ -1662,20 +2050,42 @@
         if (unpay) { unpayBill(unpay.dataset.unpayKind, unpay.dataset.unpayId); return; }
         const edit = e.target.closest('[data-edit-kind]');
         if (edit) { openBillEditModal(edit.dataset.editKind, edit.dataset.editId); return; }
+        const editTx = e.target.closest('[data-edit-tx]');
+        if (editTx) { openEditTxModal(editTx.dataset.editTx); return; }
         const openEv = e.target.closest('[data-open-event]');
         if (openEv) { activeEventId = openEv.dataset.openEvent; renderEvents(); return; }
+        const editEvItem = e.target.closest('[data-edit-evitem]');
+        if (editEvItem) {
+          const ev = state.events.find(x => x.id === activeEventId);
+          const it = ev ? ev.items.find(i => i.id === editEvItem.dataset.editEvitem) : null;
+          if (it) openEventItemModal(it.type, it.id);
+          return;
+        }
         const delEvItem = e.target.closest('[data-del-evitem]');
         if (delEvItem) {
           const ev = state.events.find(x => x.id === activeEventId);
           if (!ev) return;
-          ev.items = ev.items.filter(i => i.id !== delEvItem.dataset.delEvitem);
-          saveState(); renderAll(); showToast('Deleted'); return;
+          const idx = ev.items.findIndex(i => i.id === delEvItem.dataset.delEvitem);
+          if (idx === -1) return;
+          const removed = JSON.parse(JSON.stringify(ev.items[idx]));
+          ev.items.splice(idx, 1);
+          saveState(); renderAll();
+          showToast(`${removed.desc} deleted`, () => {
+            ev.items.splice(idx, 0, removed);
+            saveState(); renderAll();
+          });
+          return;
         }
         const delTx = e.target.closest('[data-del-tx]');
         if (delTx) {
-          askConfirm(state.lang === 'ta' ? 'இந்தப் பதிவை நீக்க வேண்டுமா?' : 'Delete this entry?', () => {
-            state.transactions = state.transactions.filter(x => x.id !== delTx.dataset.delTx);
-            saveState(); renderAll(); showToast('Deleted');
+          const idx = state.transactions.findIndex(x => x.id === delTx.dataset.delTx);
+          if (idx === -1) return;
+          const removed = JSON.parse(JSON.stringify(state.transactions[idx]));
+          state.transactions.splice(idx, 1);
+          saveState(); renderAll();
+          showToast(`${formatINR(removed.amount)} deleted`, () => {
+            state.transactions.splice(idx, 0, removed);
+            saveState(); renderAll();
           });
         }
       });
@@ -1683,19 +2093,28 @@
       // Form submissions
       document.getElementById('txForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const editId = document.getElementById('txEditId').value;
         const type = document.getElementById('txTypeInput').value;
         const amount = parseFloat(document.getElementById('txAmount').value);
         if (!amount || amount <= 0) return;
-        state.transactions.push({
-          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        const payload = {
           type, amount,
           category: document.getElementById('txCategory').value,
           mode: document.getElementById('txMode').value,
           date: document.getElementById('txDate').value || todayISO(),
           note: document.getElementById('txNote').value.trim(),
-          addedBy: currentUser ? currentUser.name : '',
-          createdAt: Date.now()
-        });
+        };
+        if (editId) {
+          const tx = state.transactions.find(x => x.id === editId);
+          if (tx) Object.assign(tx, payload);
+        } else {
+          state.transactions.push({
+            id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            ...payload,
+            addedBy: currentUser ? currentUser.name : '',
+            createdAt: Date.now()
+          });
+        }
         saveState(); closeModal('txModal'); renderAll();
         showToast(`${type === 'in' ? '+' : '−'}${formatINR(amount)}`);
       });
@@ -1747,19 +2166,11 @@
         saveState(); closeModal('billEditModal'); renderAll(); showToast('Saved ✓');
       });
 
-      // Exports & Reset
-      document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        if (!state.transactions.length) { showToast(t('noRecordsMsg')); return; }
-        const header = ['Date','Type','Category','Amount','Mode','AddedBy','Note'];
-        const rows = state.transactions.map(x => [x.date, x.type, getCatInfo(x.type, x.category).label, x.amount, x.mode, x.addedBy || '', `"${String(x.note||'').replace(/"/g,'""')}"`].join(','));
-        const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `home_accounts_${todayISO()}.csv`; document.body.appendChild(a); a.click(); a.remove();
-        showToast('CSV Downloaded');
-      });
+      // Full JSON Backup & Restore
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `home_accounts_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); a.remove();
-        showToast('Backup Downloaded');
+        showToast('JSON Backup Downloaded ✓');
       });
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
         const file = e.target.files[0]; if (!file) return;
@@ -1770,7 +2181,7 @@
             if (p && typeof p === 'object') {
               state = {
                 lang: p.lang === 'en' ? 'en' : 'ta',
-                users: Array.isArray(p.users) && p.users.length === 2 ? p.users : DEFAULT_USERS,
+                users: migrateUsers(p.users),
                 transactions: Array.isArray(p.transactions) ? p.transactions : [],
                 weeklyItems: Array.isArray(p.weeklyItems) && p.weeklyItems.length ? p.weeklyItems : DEFAULT_WEEKLY,
                 monthlyItems: Array.isArray(p.monthlyItems) && p.monthlyItems.length ? p.monthlyItems : DEFAULT_MONTHLY,
@@ -1778,18 +2189,12 @@
                 monthlyStatus: p.monthlyStatus || {},
                 events: Array.isArray(p.events) ? p.events : [],
               };
-              saveState(); applyLanguage(); closeModal('settingsModal'); showToast('Backup Restored ✓');
+              saveState(); applyLanguage(); closeModal('backupModal'); showToast('Backup Restored ✓');
             }
           } catch (err) { showToast('Invalid JSON'); }
           e.target.value = '';
         };
         reader.readAsText(file);
-      });
-      document.getElementById('resetDataBtn').addEventListener('click', () => {
-        askConfirm(state.lang === 'ta' ? 'அனைத்துப் பதிவுகளையும் அழிக்க வேண்டுமா?' : 'Clear all transactions & event entries?', () => {
-          state.transactions = []; state.weeklyStatus = {}; state.monthlyStatus = {}; state.events = [];
-          saveState(); renderAll(); closeModal('settingsModal'); showToast('Cleared');
-        });
       });
 
       // Init
