@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -6,7 +7,6 @@
   <title>Home Accounts</title>
   <meta name="theme-color" content="#047857" />
   <link rel="manifest" href="manifest.json" />
-
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -91,6 +91,12 @@
           class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 font-bold text-sm transition text-left">
           <span class="text-lg">💾</span>
           <span data-i18n="menuBackup">பேக்கப் & டவுன்லோட் (Backup)</span>
+        </button>
+
+        <button id="drawerSyncBtn" type="button"
+          class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-sky-50 text-sky-900 hover:bg-sky-100 font-bold text-sm transition text-left">
+          <span class="flex items-center gap-3"><span class="text-lg">☁️</span><span data-i18n="menuSync">2-போன் Sync (Cloud)</span></span>
+          <span id="drawerSyncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">OFF</span>
         </button>
 
         <button id="drawerPasswordBtn" type="button"
@@ -186,7 +192,14 @@
         </div>
 
         <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md">
-          <div class="text-xs text-emerald-100 font-medium" data-i18n="balanceLabel">இந்த மாத கையிருப்பு (Balance)</div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="text-xs text-emerald-100 font-medium" id="homeHeroPeriodLabel">இன்றைய கையிருப்பு (Today)</div>
+            <div class="inline-flex bg-white/15 rounded-full p-0.5 text-[10px] font-bold shrink-0">
+              <button data-home-mode="today" type="button" class="home-mode-btn px-2.5 py-1 rounded-full bg-white text-emerald-800 shadow-xs transition">Today</button>
+              <button data-home-mode="week" type="button" class="home-mode-btn px-2.5 py-1 rounded-full text-emerald-100 transition">Week</button>
+              <button data-home-mode="month" type="button" class="home-mode-btn px-2.5 py-1 rounded-full text-emerald-100 transition">Month</button>
+            </div>
+          </div>
           <div class="text-3xl font-extrabold tracking-tight mt-0.5" id="homeBalance">₹0</div>
           <div class="grid grid-cols-2 gap-2.5 mt-3.5">
             <div class="bg-white/15 rounded-xl px-3 py-2">
@@ -291,12 +304,50 @@
           <button data-daily-filter="all" type="button" class="daily-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200" data-i18n="filterAll">அனைத்தும்</button>
         </div>
 
-        <div class="relative">
-          <input id="dailySearch" type="text" placeholder="தேடு..."
-            class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-          </svg>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input id="dailySearch" type="text" placeholder="தேடு..."
+              class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+          </div>
+          <button id="toggleDailyFilterPanel" type="button"
+            class="shrink-0 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1 active:scale-95">
+            <span>⚙️</span><span id="filterBtnLabel">Filter</span>
+          </button>
+        </div>
+        <div id="dailyFilterPanel" class="hidden bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5 shadow-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Category</label>
+              <select id="filterCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Payment Mode</label>
+              <select id="filterMode" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold">
+                <option value="all">All Modes</option>
+                <option value="Cash">💵 Cash</option>
+                <option value="UPI">📱 UPI / GPay</option>
+                <option value="Bank">🏦 Bank</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">User</label>
+              <select id="filterUser" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">From</label>
+              <input id="filterFromDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">To</label>
+              <input id="filterToDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold" />
+            </div>
+          </div>
+          <button id="clearDailyFiltersBtn" type="button" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Clear Filters</button>
         </div>
 
         <div id="dailyList" class="space-y-2"></div>
@@ -501,6 +552,8 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="categoryLabel">வகை (Category)</label>
           <select id="txCategory" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium bg-white"></select>
+          <input id="txCustomCategory" type="text" placeholder="உங்கள் Category பெயரை எழுதுங்க..."
+            class="hidden mt-2 w-full border border-emerald-400 bg-emerald-50/40 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -766,11 +819,80 @@
         </div>
         <button data-close="reportModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-3">
+        <button id="chartTabBar" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs">📊 Bar (வரவு vs செலவு)</button>
+        <button id="chartTabDoughnut" type="button" class="py-1.5 rounded-lg text-xs font-bold text-slate-600">🍩 Category சார்ட்</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-3 text-center">
+        <div class="bg-emerald-50 rounded-xl py-2 px-2">
+          <div class="text-[10px] font-bold text-emerald-700">வரவு (Income)</div>
+          <div class="text-sm font-extrabold text-emerald-800" id="reportTotalIn">₹0</div>
+        </div>
+        <div class="bg-rose-50 rounded-xl py-2 px-2">
+          <div class="text-[10px] font-bold text-rose-700">செலவு (Expense)</div>
+          <div class="text-sm font-extrabold text-rose-800" id="reportTotalOut">₹0</div>
+        </div>
+      </div>
       <div class="relative h-64 w-full flex items-center justify-center">
         <canvas id="expenseChart"></canvas>
         <div id="chartEmptyState" class="hidden text-center text-sm text-slate-500" data-i18n="noExpensesChart">இந்த மாதத்தில் இன்னும் செலவுப் பதிவுகள் இல்லை.</div>
       </div>
       <div id="reportBreakdown" class="mt-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal (2-Phone Live Sync via Firebase RTDB) -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-anim bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900" data-i18n="syncModalTitle">2-போன் Cloud Sync</h3>
+          <p class="text-[11px] text-slate-500" id="syncStatusText">Local mode (Off)</p>
+        </div>
+        <button data-close="syncModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-[11px] text-sky-900 leading-relaxed space-y-1">
+        <div class="font-extrabold">Sakthi & Varshini ரெண்டு போனிலும் ஒரே கணக்கு!</div>
+        <div>இலவச <b>Firebase Realtime Database</b> URL மற்றும் ஒரே <b>Sync Code</b>-ஐ ரெண்டு போனிலும் போட்டா, ஒருத்தர் போடுற என்ட்ரி அடுத்த போனுக்கும் Sync ஆகும்.</div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Firebase Database URL</label>
+          <input id="syncDbUrlInput" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Family Sync Code (ரெண்டு போனிலும் ஒரே கோடு)</label>
+          <input id="syncRoomInput" type="text" placeholder="Ex: sakthi-varshini-home"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200">
+          <input id="syncAutoCheck" type="checkbox" class="w-4 h-4 accent-sky-600 rounded" />
+          <span data-i18n="syncAutoLabel">சேவ் பண்ணும்போதெல்லாம் தானா Sync ஆகணும் (Auto Sync)</span>
+        </label>
+        <button id="saveSyncConfigBtn" type="button"
+          class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm active:scale-[0.98]">
+          💾 Sync அமைப்பைச் சேமிக்க
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200">
+        <button id="syncPushBtn" type="button"
+          class="py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs hover:bg-emerald-100">
+          ⬆ என் தரவை அனுப்பு (Push)
+        </button>
+        <button id="syncPullBtn" type="button"
+          class="py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-xs hover:bg-indigo-100">
+          ⬇ Cloud தரவை எடு (Pull)
+        </button>
+      </div>
+
+      <button id="disableSyncBtn" type="button"
+        class="w-full py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs hover:bg-slate-200">
+        Local-ஆ மட்டும் வைக்கவும் (Disable Sync)
+      </button>
     </div>
   </div>
 
@@ -794,6 +916,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'home_accounts_v3';
+      const SESSION_KEY = 'home_accounts_logged_user_v1';
 
       const I18N = {
         ta: {
@@ -802,6 +925,9 @@
           loginSubmit: 'உள்நுழைய (Login)',
           wrongPin: 'தவறான PIN! மீண்டும் முயற்சிக்கவும்',
           menuBackup: 'பேக்கப் & டவுன்லோட் (Backup)',
+          menuSync: '2-போன் Sync (Cloud)',
+          syncModalTitle: '2-போன் Cloud Sync',
+          syncAutoLabel: 'சேவ் பண்ணும்போதெல்லாம் தானா Sync ஆகணும் (Auto Sync)',
           menuPassword: 'PIN / Password மாற்ற',
           menuReport: 'செலவு சார்ட் (Report)',
           menuLanguage: 'மொழி (Language)',
@@ -898,6 +1024,9 @@
           loginSubmit: 'Login',
           wrongPin: 'Wrong PIN! Please try again',
           menuBackup: 'Backup & Downloads',
+          menuSync: '2-Phone Cloud Sync',
+          syncModalTitle: '2-Phone Cloud Sync',
+          syncAutoLabel: 'Auto-sync every time you save changes',
           menuPassword: 'Change PIN / Password',
           menuReport: 'Expense Report',
           menuLanguage: 'Language',
@@ -1099,6 +1228,7 @@
           weeklyStatus: {},
           monthlyStatus: {},
           events: [],
+          customCategories: { in: [], out: [] },
         };
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('home_accounts_v2') || localStorage.getItem('home_accounts_ta_v1');
@@ -1113,14 +1243,113 @@
             weeklyStatus: p.weeklyStatus || {},
             monthlyStatus: p.monthlyStatus || {},
             events: Array.isArray(p.events) ? p.events : [],
+            customCategories: (p.customCategories && typeof p.customCategories === 'object') ? { in: Array.isArray(p.customCategories.in) ? p.customCategories.in : [], out: Array.isArray(p.customCategories.out) ? p.customCategories.out : [] } : { in: [], out: [] },
           };
         } catch (e) {
           return fallback;
         }
       }
 
+      const SYNC_KEY = 'home_accounts_sync_cfg_v1';
+      let syncCfg = (() => {
+        try {
+          const r = localStorage.getItem(SYNC_KEY);
+          return r ? JSON.parse(r) : { dbUrl: '', room: 'sakthi-varshini-home', auto: true, lastSync: '' };
+        } catch (e) { return { dbUrl: '', room: 'sakthi-varshini-home', auto: true, lastSync: '' }; }
+      })();
+      let syncPushTimer = null;
+
+      function saveSyncCfg() {
+        try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+        updateSyncBadges();
+      }
+      function normalizeDbUrl(url) {
+        return String(url || '').trim().replace(/\/+$/, '');
+      }
+      function cleanRoom(room) {
+        return String(room || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      }
+      function getSyncEndpoint() {
+        const base = normalizeDbUrl(syncCfg.dbUrl);
+        const room = cleanRoom(syncCfg.room);
+        if (!base || !base.startsWith('https://') || !room) return null;
+        return `${base}/home_accounts/${room}.json`;
+      }
+      function updateSyncBadges() {
+        const badge = document.getElementById('drawerSyncBadge');
+        const statusEl = document.getElementById('syncStatusText');
+        const active = !!getSyncEndpoint();
+        if (badge) {
+          badge.textContent = active ? (syncCfg.auto ? 'ON' : 'MANUAL') : 'OFF';
+          badge.className = active
+            ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+            : 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+        if (statusEl) {
+          statusEl.textContent = active
+            ? (syncCfg.lastSync ? `Synced: ${syncCfg.lastSync}` : 'Connected — ready to sync')
+            : 'Local mode (Off)';
+        }
+      }
+      async function pushToCloud(silent = false) {
+        const url = getSyncEndpoint();
+        if (!url) { if (!silent) showToast('முதலில் Firebase URL & Sync Code சேமிக்கவும்'); return; }
+        try {
+          if (!silent) showToast('Cloud-க்கு அனுப்புகிறது...');
+          const payload = { ...state, updatedAt: Date.now(), updatedBy: currentUser ? currentUser.name : 'App' };
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          syncCfg.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveSyncCfg();
+          if (!silent) showToast('Cloud Sync அனுப்பப்பட்டது ✓');
+        } catch (err) {
+          if (!silent) showToast('Sync தோல்வி: Firebase URL / Rules சரிபார்க்கவும்');
+        }
+      }
+      async function pullFromCloud(silent = false) {
+        const url = getSyncEndpoint();
+        if (!url) { if (!silent) showToast('முதலில் Firebase URL & Sync Code சேமிக்கவும்'); return; }
+        try {
+          if (!silent) showToast('Cloud தரவை எடுக்கிறது...');
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const p = await res.json();
+          if (!p || typeof p !== 'object') {
+            if (!silent) showToast('Cloud-ல் இன்னும் தரவு இல்லை — Push தட்டுங்க');
+            return;
+          }
+          state = {
+            lang: p.lang === 'en' ? 'en' : 'ta',
+            users: migrateUsers(p.users),
+            transactions: Array.isArray(p.transactions) ? p.transactions : [],
+            weeklyItems: Array.isArray(p.weeklyItems) && p.weeklyItems.length ? p.weeklyItems : state.weeklyItems,
+            monthlyItems: Array.isArray(p.monthlyItems) && p.monthlyItems.length ? p.monthlyItems : state.monthlyItems,
+            weeklyStatus: p.weeklyStatus || {},
+            monthlyStatus: p.monthlyStatus || {},
+            events: Array.isArray(p.events) ? p.events : [],
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          syncCfg.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveSyncCfg();
+          applyLanguage();
+          if (!silent) showToast('Cloud தரவு Sync ஆனது ✓');
+        } catch (err) {
+          if (!silent) showToast('Pull தோல்வி: இணையம் / Firebase Rules சரிபார்க்கவும்');
+        }
+      }
+      function scheduleAutoSync() {
+        if (!syncCfg.auto || !getSyncEndpoint()) return;
+        if (syncPushTimer) clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => pushToCloud(true), 1200);
+      }
+
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        scheduleAutoSync();
       }
 
       let state = loadState();
@@ -1134,16 +1363,29 @@
       let activeEventId = null;
       let chartInstance = null;
       let confirmCallback = null;
+      let homeMode = 'today'; // DEFAULT: Today!
+      let activeChartTab = 'bar'; // DEFAULT: Bar Chart!
       let lastUndoAction = null;
       let toastTimer = null;
 
       function t(key) {
         return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ta[key] || key;
       }
+      function getAllCats(type) {
+        const base = CATEGORIES[type] || [];
+        const custom = ((state.customCategories && state.customCategories[type]) || []).map(name => ({
+          id: 'custom:' + name, ta: name, en: name, icon: '✍️'
+        }));
+        return [...base, ...custom];
+      }
       function getCatInfo(type, id) {
         if (id === 'veg_meat') return { id, label: state.lang === 'en' ? 'Vegetables' : 'காய்கறி', icon: '🥦' };
         if (id === 'milk_water') return { id, label: state.lang === 'en' ? 'Milk' : 'பால்', icon: '🥛' };
-        const found = (CATEGORIES[type] || []).find(c => c.id === id);
+        if (String(id || '').startsWith('custom:')) {
+          const nm = String(id).slice(7);
+          return { id, label: nm, icon: '✍️' };
+        }
+        const found = getAllCats(type).find(c => c.id === id);
         if (!found) return { id, label: id, icon: '📌' };
         return { id, label: state.lang === 'en' ? found.en : found.ta, icon: found.icon };
       }
@@ -1251,6 +1493,7 @@
           return;
         }
         currentUser = user;
+        try { localStorage.setItem(SESSION_KEY, user.id); } catch (e) {}
         document.getElementById('loginPinInput').value = '';
         document.getElementById('loginError').classList.add('hidden');
         document.getElementById('loginScreen').classList.add('hidden');
@@ -1263,6 +1506,7 @@
       function doLogout() {
         closeDrawer();
         currentUser = null;
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
         renderLoginUsers();
@@ -1320,9 +1564,16 @@
 
       function populateCategoryOptions(type, selectedId = null) {
         const select = document.getElementById('txCategory');
-        const list = CATEGORIES[type] || [];
-        select.innerHTML = list.map(c => `<option value="${c.id}">${c.icon} ${state.lang === 'en' ? c.en : c.ta}</option>`).join('');
+        const list = getAllCats(type);
+        const writeLabel = state.lang === 'en' ? 'Write your own...' : 'சொந்தமா எழுத...';
+        select.innerHTML = list.map(c => `<option value="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(state.lang === 'en' ? c.en : c.ta)}</option>`).join('')
+          + `<option value="__custom__">✍️ ${writeLabel}</option>`;
         if (selectedId && list.some(c => c.id === selectedId)) select.value = selectedId;
+        const customInput = document.getElementById('txCustomCategory');
+        if (customInput) {
+          customInput.classList.toggle('hidden', select.value !== '__custom__');
+          if (select.value !== '__custom__') customInput.value = '';
+        }
       }
 
       function setTxType(type, selectedCat = null) {
@@ -1370,7 +1621,7 @@
         document.getElementById('payBillTitle').textContent = `${item.name} — ${t('payBtn')}`;
         document.getElementById('payBillAmount').value = item.amount > 0 ? item.amount : '';
         document.getElementById('payBillDate').value = todayISO();
-        document.getElementById('payBillMode').value = 'UPI';
+        document.getElementById('payBillMode').value = 'Cash';
         document.getElementById('payBillLogDaily').checked = true;
         openModal('payBillModal');
       }
@@ -1479,8 +1730,25 @@
         document.getElementById('headerSubtitle').textContent = label;
 
         const mTx = getMonthTransactions(mk);
-        const totalIn = mTx.filter(x => x.type === 'in').reduce((s, x) => s + Number(x.amount), 0);
-        const totalOut = mTx.filter(x => x.type === 'out').reduce((s, x) => s + Number(x.amount), 0);
+        const td = todayISO();
+        const satISO = getSaturdayFromSunday(currentSundayISO);
+        let heroTx = mTx;
+        let heroLbl = state.lang === 'en' ? 'This Month Balance' : 'இந்த மாத கையிருப்பு';
+        if (homeMode === 'today') {
+          heroTx = state.transactions.filter(x => x.date === td);
+          heroLbl = state.lang === 'en' ? "Today's Balance" : 'இன்றைய கையிருப்பு (Today)';
+        } else if (homeMode === 'week') {
+          heroTx = state.transactions.filter(x => x.date >= currentSundayISO && x.date <= satISO);
+          heroLbl = state.lang === 'en' ? 'This Week (Sun–Sat)' : 'இந்த வாரம் (Sun–Sat)';
+        }
+        document.getElementById('homeHeroPeriodLabel').textContent = heroLbl;
+        document.querySelectorAll('.home-mode-btn').forEach(b => {
+          b.className = b.dataset.homeMode === homeMode
+            ? 'home-mode-btn px-2.5 py-1 rounded-full bg-white text-emerald-800 shadow-xs transition'
+            : 'home-mode-btn px-2.5 py-1 rounded-full text-emerald-100 transition';
+        });
+        const totalIn = heroTx.filter(x => x.type === 'in').reduce((s, x) => s + Number(x.amount), 0);
+        const totalOut = heroTx.filter(x => x.type === 'out').reduce((s, x) => s + Number(x.amount), 0);
         document.getElementById('homeBalance').textContent = formatINR(totalIn - totalOut);
         document.getElementById('homeCashIn').textContent = formatINR(totalIn);
         document.getElementById('homeCashOut').textContent = formatINR(totalOut);
@@ -1544,6 +1812,16 @@
         else if (dailyFilter === 'today') list = list.filter(x => x.date === today);
         else if (dailyFilter === 'in') list = list.filter(x => x.type === 'in' && (x.date || '').startsWith(mk));
         else if (dailyFilter === 'out') list = list.filter(x => x.type === 'out' && (x.date || '').startsWith(mk));
+        const fCat = document.getElementById('filterCategory').value || 'all';
+        const fMode = document.getElementById('filterMode').value || 'all';
+        const fUser = document.getElementById('filterUser').value || 'all';
+        const fFrom = document.getElementById('filterFromDate').value || '';
+        const fTo = document.getElementById('filterToDate').value || '';
+        if (fCat !== 'all') list = list.filter(x => x.category === fCat);
+        if (fMode !== 'all') list = list.filter(x => x.mode === fMode);
+        if (fUser !== 'all') list = list.filter(x => (x.addedBy || '') === fUser);
+        if (fFrom) list = list.filter(x => (x.date || '') >= fFrom);
+        if (fTo) list = list.filter(x => (x.date || '') <= fTo);
         if (q) {
           list = list.filter(x => {
             const c = getCatInfo(x.type, x.category);
@@ -1736,38 +2014,86 @@
       function renderReportModal() {
         const mk = toMonthKey(currentMonthDate);
         document.getElementById('reportMonthLabel').textContent = `${MONTH_NAMES[currentMonthDate.getMonth()]} ${currentMonthDate.getFullYear()}`;
-        const outs = getMonthTransactions(mk).filter(x => x.type === 'out');
+        const mTx = getMonthTransactions(mk);
+        const ins = mTx.filter(x => x.type === 'in');
+        const outs = mTx.filter(x => x.type === 'out');
+        const totalIn = ins.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalOut = outs.reduce((s, x) => s + Number(x.amount || 0), 0);
+        document.getElementById('reportTotalIn').textContent = formatINR(totalIn);
+        document.getElementById('reportTotalOut').textContent = formatINR(totalOut);
+
+        const barBtn = document.getElementById('chartTabBar');
+        const doughBtn = document.getElementById('chartTabDoughnut');
+        barBtn.className = activeChartTab === 'bar'
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs'
+          : 'py-1.5 rounded-lg text-xs font-bold text-slate-600';
+        doughBtn.className = activeChartTab === 'doughnut'
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs'
+          : 'py-1.5 rounded-lg text-xs font-bold text-slate-600';
+
         const map = {};
         outs.forEach(x => { map[x.category] = (map[x.category] || 0) + Number(x.amount || 0); });
         const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        const total = entries.reduce((s, [, v]) => s + v, 0);
 
         const canvas = document.getElementById('expenseChart');
         const empty = document.getElementById('chartEmptyState');
         const breakdown = document.getElementById('reportBreakdown');
         if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
-        if (!entries.length) {
-          canvas.classList.add('hidden');
-          empty.classList.remove('hidden');
-          breakdown.innerHTML = '';
-          return;
+
+        if (activeChartTab === 'bar') {
+          if (totalIn === 0 && totalOut === 0) {
+            canvas.classList.add('hidden');
+            empty.classList.remove('hidden');
+            breakdown.innerHTML = '';
+            return;
+          }
+          canvas.classList.remove('hidden');
+          empty.classList.add('hidden');
+          const topCats = entries.slice(0, 6);
+          const barLabels = [state.lang === 'en' ? 'Income' : 'வரவு', state.lang === 'en' ? 'Expense' : 'செலவு', ...topCats.map(([c]) => getCatInfo('out', c).label)];
+          const barValues = [totalIn, totalOut, ...topCats.map(([, v]) => v)];
+          const barColors = ['#059669', '#e11d48', ...topCats.map((_, i) => ['#f59e0b','#2563eb','#7c3aed','#0891b2','#ea580c','#65a30d'][i % 6])];
+          if (typeof Chart !== 'undefined') {
+            chartInstance = new Chart(canvas.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: barLabels,
+                datasets: [{ label: '₹', data: barValues, backgroundColor: barColors, borderRadius: 8 }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+              }
+            });
+          }
+        } else {
+          if (!entries.length) {
+            canvas.classList.add('hidden');
+            empty.classList.remove('hidden');
+            breakdown.innerHTML = '';
+            return;
+          }
+          canvas.classList.remove('hidden');
+          empty.classList.add('hidden');
+          const colors = ['#059669','#f59e0b','#e11d48','#2563eb','#7c3aed','#0891b2','#ea580c','#65a30d','#475569','#db2777','#0d9488'];
+          if (typeof Chart !== 'undefined') {
+            chartInstance = new Chart(canvas.getContext('2d'), {
+              type: 'doughnut',
+              data: {
+                labels: entries.map(([c]) => getCatInfo('out', c).label),
+                datasets: [{ data: entries.map(([, v]) => v), backgroundColor: colors.slice(0, entries.length), borderWidth: 2, borderColor: '#fff' }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+            });
+          }
         }
-        canvas.classList.remove('hidden');
-        empty.classList.add('hidden');
+
         const colors = ['#059669','#f59e0b','#e11d48','#2563eb','#7c3aed','#0891b2','#ea580c','#65a30d','#475569','#db2777','#0d9488'];
-        if (typeof Chart !== 'undefined') {
-          chartInstance = new Chart(canvas.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-              labels: entries.map(([c]) => getCatInfo('out', c).label),
-              datasets: [{ data: entries.map(([, v]) => v), backgroundColor: colors.slice(0, entries.length), borderWidth: 2, borderColor: '#fff' }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
-          });
-        }
         breakdown.innerHTML = entries.map(([c, v], idx) => {
           const info = getCatInfo('out', c);
-          const pct = total ? Math.round((v / total) * 100) : 0;
+          const pct = totalOut ? Math.round((v / totalOut) * 100) : 0;
           return `
             <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
               <div class="flex items-center gap-2 min-w-0">
@@ -2097,9 +2423,17 @@
         const type = document.getElementById('txTypeInput').value;
         const amount = parseFloat(document.getElementById('txAmount').value);
         if (!amount || amount <= 0) return;
+        let chosenCat = document.getElementById('txCategory').value;
+        if (chosenCat === '__custom__') {
+          const customName = (document.getElementById('txCustomCategory').value || '').trim();
+          if (!customName) { showToast(state.lang === 'en' ? 'Enter a category name' : 'Category பெயரை எழுதுங்க'); return; }
+          if (!state.customCategories) state.customCategories = { in: [], out: [] };
+          if (!state.customCategories[type].includes(customName)) state.customCategories[type].push(customName);
+          chosenCat = 'custom:' + customName;
+        }
         const payload = {
           type, amount,
-          category: document.getElementById('txCategory').value,
+          category: chosenCat,
           mode: document.getElementById('txMode').value,
           date: document.getElementById('txDate').value || todayISO(),
           note: document.getElementById('txNote').value.trim(),
@@ -2197,8 +2531,105 @@
         reader.readAsText(file);
       });
 
-      // Init
+      // Sync Drawer & Modal Bindings
+      document.getElementById('drawerSyncBtn').addEventListener('click', () => {
+        closeDrawer();
+        document.getElementById('syncDbUrlInput').value = syncCfg.dbUrl || '';
+        document.getElementById('syncRoomInput').value = syncCfg.room || 'sakthi-varshini-home';
+        document.getElementById('syncAutoCheck').checked = !!syncCfg.auto;
+        updateSyncBadges();
+        openModal('syncModal');
+      });
+      document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
+        const dbUrl = normalizeDbUrl(document.getElementById('syncDbUrlInput').value);
+        const room = cleanRoom(document.getElementById('syncRoomInput').value);
+        if (!dbUrl.startsWith('https://') || !room) {
+          showToast('சரியான https:// Firebase URL & Sync Code போடவும்');
+          return;
+        }
+        syncCfg.dbUrl = dbUrl;
+        syncCfg.room = room;
+        syncCfg.auto = document.getElementById('syncAutoCheck').checked;
+        saveSyncCfg();
+        showToast('Sync அமைப்பு சேமிக்கப்பட்டது ✓');
+      });
+      document.getElementById('syncPushBtn').addEventListener('click', () => pushToCloud(false));
+      document.getElementById('syncPullBtn').addEventListener('click', () => pullFromCloud(false));
+      document.getElementById('disableSyncBtn').addEventListener('click', () => {
+        syncCfg.dbUrl = '';
+        syncCfg.auto = false;
+        syncCfg.lastSync = '';
+        saveSyncCfg();
+        document.getElementById('syncDbUrlInput').value = '';
+        document.getElementById('syncAutoCheck').checked = false;
+        showToast('Cloud Sync நிறுத்தப்பட்டது (Local mode)');
+      });
+
+      // New v5 Bindings: Home Mode, Custom Category, Advanced Filters, Bar/Doughnut Toggle
+      document.querySelectorAll('.home-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          homeMode = btn.dataset.homeMode;
+          renderHome();
+        });
+      });
+      document.getElementById('txCategory').addEventListener('change', (e) => {
+        const ci = document.getElementById('txCustomCategory');
+        const isCustom = e.target.value === '__custom__';
+        ci.classList.toggle('hidden', !isCustom);
+        if (isCustom) ci.focus();
+      });
+      document.getElementById('chartTabBar').addEventListener('click', () => { activeChartTab = 'bar'; renderReportModal(); });
+      document.getElementById('chartTabDoughnut').addEventListener('click', () => { activeChartTab = 'doughnut'; renderReportModal(); });
+
+      function populateDailyFilterDropdowns() {
+        const catSel = document.getElementById('filterCategory');
+        const prevCat = catSel.value || 'all';
+        const allCats = [...getAllCats('out'), ...getAllCats('in')];
+        catSel.innerHTML = `<option value="all">All Categories</option>` +
+          allCats.map(c => `<option value="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(state.lang === 'en' ? c.en : c.ta)}</option>`).join('');
+        catSel.value = [...catSel.options].some(o => o.value === prevCat) ? prevCat : 'all';
+
+        const usrSel = document.getElementById('filterUser');
+        const prevUsr = usrSel.value || 'all';
+        usrSel.innerHTML = `<option value="all">All</option>` +
+          state.users.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+        usrSel.value = [...usrSel.options].some(o => o.value === prevUsr) ? prevUsr : 'all';
+      }
+      document.getElementById('toggleDailyFilterPanel').addEventListener('click', () => {
+        populateDailyFilterDropdowns();
+        document.getElementById('dailyFilterPanel').classList.toggle('hidden');
+      });
+      ['filterCategory','filterMode','filterUser','filterFromDate','filterToDate'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderDaily);
+      });
+      document.getElementById('clearDailyFiltersBtn').addEventListener('click', () => {
+        document.getElementById('filterCategory').value = 'all';
+        document.getElementById('filterMode').value = 'all';
+        document.getElementById('filterUser').value = 'all';
+        document.getElementById('filterFromDate').value = '';
+        document.getElementById('filterToDate').value = '';
+        renderDaily();
+      });
+
+      // Init (Auto-resume session so user stays logged in until Logout!)
+      updateSyncBadges();
       applyLanguage();
+      populateDailyFilterDropdowns();
+      try {
+        const savedUid = localStorage.getItem(SESSION_KEY);
+        if (savedUid) {
+          const found = state.users.find(u => u.id === savedUid);
+          if (found) {
+            currentUser = found;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('headerUserBadge').textContent = found.name;
+            populateCategoryOptions('out');
+            renderAll();
+          }
+        }
+      } catch (e) {}
+      if (getSyncEndpoint() && syncCfg.auto) pullFromCloud(true);
     })();
   </script>
 
@@ -2211,3 +2642,4 @@
   </script>
 </body>
 </html>
+```
